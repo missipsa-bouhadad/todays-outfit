@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1278 431" width="940" height="317" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="Architecture MVVM">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs>
+<rect width="1278" height="431" rx="18" fill="#ffffff"/>
+<rect x="10" y="10" width="150" height="411" rx="16" fill="#e8f1fe" stroke="#a9c8f5" stroke-width="1.5"/>
+<text x="85.0" y="46" text-anchor="middle" font-size="28" font-weight="700" fill="#1d4ed8">V</text>
+<text x="85.0" y="68" text-anchor="middle" font-size="14" fill="#1d4ed8">View</text>
+<rect x="235" y="10" width="150" height="411" rx="16" fill="#f3ebfe" stroke="#cfb5f5" stroke-width="1.5"/>
+<text x="310.0" y="46" text-anchor="middle" font-size="28" font-weight="700" fill="#6d28d9">VM</text>
+<text x="310.0" y="68" text-anchor="middle" font-size="14" fill="#6d28d9">ViewModel</text>
+<rect x="465" y="10" width="603" height="411" rx="16" fill="#e7f7ee" stroke="#9fd9b8" stroke-width="1.5"/>
+<text x="766.5" y="46" text-anchor="middle" font-size="28" font-weight="700" fill="#166534">M</text>
+<text x="766.5" y="68" text-anchor="middle" font-size="14" fill="#166534">Model</text>
+<rect x="1118" y="10" width="150" height="411" rx="16" fill="#f3f4f6" stroke="#b6bcc6" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="1193.0" y="56" text-anchor="middle" font-size="17" font-weight="600" fill="#374151">Internet</text>
+<rect x="22" y="90" width="126" height="316" rx="11" fill="#ffffff" stroke="#6ea0ea" stroke-width="1.5"/>
+<text x="85.0" y="245.0" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2937">Écrans</text>
+<text x="85.0" y="265.0" text-anchor="middle" font-size="14" fill="#4b5563">Jetpack Compose</text>
+<rect x="247" y="90" width="126" height="316" rx="11" fill="#ffffff" stroke="#a47be8" stroke-width="1.5"/>
+<text x="310.0" y="245.0" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2937">ViewModel</text>
+<text x="310.0" y="265.0" text-anchor="middle" font-size="14" fill="#4b5563">lien entre les 2</text>
+<rect x="477" y="90" width="140" height="236" rx="11" fill="#ffffff" stroke="#5bb583" stroke-width="1.5"/>
+<text x="547.0" y="205.0" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2937">Repository</text>
+<text x="547.0" y="225.0" text-anchor="middle" font-size="14" fill="#4b5563">base ou API</text>
+<rect x="477" y="340" width="140" height="66" rx="11" fill="#ffffff" stroke="#5bb583" stroke-width="1.5"/>
+<text x="547.0" y="370.0" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2937">Domaine</text>
+<text x="547.0" y="390.0" text-anchor="middle" font-size="14" fill="#4b5563">règles des tenues</text>
+<rect x="694" y="78" width="360" height="98" rx="14" fill="none" stroke="#166534" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="874" y="97" text-anchor="middle" font-size="15" font-weight="600" fill="#166534">Room (ORM)</text>
+<rect x="707" y="104" width="126" height="60" rx="11" fill="#ffffff" stroke="#5bb583" stroke-width="1.5"/>
+<text x="770.0" y="131.0" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2937">DAO</text>
+<text x="770.0" y="151.0" text-anchor="middle" font-size="14" fill="#4b5563">requêtes SQL</text>
+<rect x="915" y="104" width="126" height="60" rx="11" fill="#ffffff" stroke="#5bb583" stroke-width="1.5"/>
+<text x="978.0" y="131.0" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2937">BDD</text>
+<text x="978.0" y="151.0" text-anchor="middle" font-size="14" fill="#4b5563">SQLite</text>
+<path d="M833 134H911" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="871" y="126" text-anchor="middle" font-size="14" fill="#475569">requêtes</text>
+<rect x="915" y="186" width="126" height="60" rx="11" fill="#ffffff" stroke="#5bb583" stroke-width="1.5"/>
+<text x="978.0" y="213.0" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2937">DataStore</text>
+<text x="978.0" y="233.0" text-anchor="middle" font-size="14" fill="#4b5563">petites données</text>
+<rect x="915" y="256" width="126" height="60" rx="11" fill="#ffffff" stroke="#5bb583" stroke-width="1.5"/>
+<text x="978.0" y="283.0" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2937">Retrofit</text>
+<text x="978.0" y="303.0" text-anchor="middle" font-size="14" fill="#4b5563">appels API</text>
+<rect x="1130" y="186" width="126" height="60" rx="11" fill="#ffffff" stroke="#8b93a1" stroke-width="1.5"/>
+<text x="1193.0" y="213.0" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2937">Open-Meteo</text>
+<text x="1193.0" y="233.0" text-anchor="middle" font-size="14" fill="#4b5563">météo et villes</text>
+<rect x="1130" y="256" width="126" height="60" rx="11" fill="#ffffff" stroke="#8b93a1" stroke-width="1.5"/>
+<text x="1193.0" y="283.0" text-anchor="middle" font-size="17" font-weight="600" fill="#1f2937">API de Julien</text>
+<text x="1193.0" y="303.0" text-anchor="middle" font-size="14" fill="#4b5563">partage</text>
+<path d="M160 200H231" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="197" y="191" text-anchor="middle" font-size="14" fill="#475569">actions</text>
+<path d="M235 270H164" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="197" y="261" text-anchor="middle" font-size="14" fill="#475569">données</text>
+<path d="M385 165H473" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="425" y="157" text-anchor="middle" font-size="14" fill="#475569">demande</text>
+<path d="M477 215H389" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="425" y="207" text-anchor="middle" font-size="14" fill="#475569">données</text>
+<path d="M385 356H473" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="425" y="348" text-anchor="middle" font-size="14" fill="#475569">de calcul</text>
+<path d="M477 390H389" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="425" y="382" text-anchor="middle" font-size="14" fill="#475569">tenue</text>
+<path d="M617 134H703" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="654" y="126" text-anchor="middle" font-size="14" fill="#475569">appels</text>
+<path d="M617 216H911" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="764" y="208" text-anchor="middle" font-size="14" fill="#475569">lit / écrit</text>
+<path d="M617 286H911" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="764" y="278" text-anchor="middle" font-size="14" fill="#475569">appels</text>
+<path d="M1041 286H1126" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<path d="M1093 286V216H1126" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="425" y="332" text-anchor="middle" font-size="14" fill="#475569">demande</text>
+</svg>

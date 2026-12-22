@@ -143,7 +143,7 @@ La saison des vêtements sert de préférence. En cas de conflit, la météo pri
 ### Données à enregistrer dans l'application
 
 - **Vêtement** : photo, catégorie, saisons, nom, couleur, chaleur, imperméable.
-- **Tenue** : nom, liste de vêtements, origine (suggérée ou composée).
+- **Tenue** : nom, liste de vêtements.
 - **Tenue portée** : date, tenue portée ce jour-là.
 - **Ville** : nom, pays, coordonnées.
 - **Publication** : tenue partagée, identifiant du serveur, jeton de suppression, destinataire éventuel.
