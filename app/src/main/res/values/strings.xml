@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Today\'s Outfit</string>
+    <string name="onglet_meteo">Météo</string>
+    <string name="onglet_garde_robe">Garde-robe</string>
+    <string name="onglet_tenues">Tenues</string>
+    <string name="onglet_calendrier">Calendrier</string>
+    <string name="onglet_partage">Partage</string>
 </resources>
