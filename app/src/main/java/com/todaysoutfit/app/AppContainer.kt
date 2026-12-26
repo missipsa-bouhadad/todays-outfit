@@ -3,6 +3,7 @@ package com.todaysoutfit.app
 import android.content.Context
 import androidx.room.Room
 import com.todaysoutfit.app.data.local.AppDatabase
+import com.todaysoutfit.app.data.local.StockagePhotos
 import com.todaysoutfit.app.data.repository.VetementRepository
 
 // Crée une seule fois les objets partagés par toute l'app
@@ -11,4 +12,6 @@ class AppContainer(context: Context) {
         Room.databaseBuilder(context, AppDatabase::class.java, "todays_outfit.db").build()
 
     val vetementRepository = VetementRepository(database.vetementDao())
+
+    val stockagePhotos = StockagePhotos(context)
 }

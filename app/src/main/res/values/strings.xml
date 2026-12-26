@@ -6,4 +6,46 @@
     <string name="onglet_tenues">Tenues</string>
     <string name="onglet_calendrier">Calendrier</string>
     <string name="onglet_partage">Partage</string>
+
+    <string name="retour">Retour</string>
+    <string name="ajouter_vetement">Ajouter un vêtement</string>
+    <string name="photo_vetement">Photo du vêtement</string>
+    <string name="prendre_photo">Prendre une photo</string>
+    <string name="choisir_photo">Choisir une photo</string>
+    <string name="modifier_photo">Modifier la photo</string>
+    <string name="choisir_galerie">Choisir dans la galerie</string>
+    <string name="ou">OU</string>
+    <string name="camera">Caméra</string>
+    <string name="nom">Nom</string>
+    <string name="couleur">Couleur</string>
+    <string name="categorie">Catégorie</string>
+    <string name="saisons">Saisons</string>
+    <string name="chaleur">Chaleur</string>
+    <string name="impermeable">Imperméable</string>
+    <string name="enregistrer">Enregistrer</string>
+
+    <string name="erreur_photo">Ajoutez une photo</string>
+    <string name="erreur_categorie">Choisissez une catégorie</string>
+    <string name="erreur_saisons">Choisissez au moins une saison</string>
+    <string name="erreur_enregistrement">Enregistrement impossible. Réessayez ou choisissez une autre photo.</string>
+    <string name="erreur_appareil_photo">Aucune application photo trouvée. Utilisez la galerie.</string>
+
+    <string name="categorie_haut">Haut</string>
+    <string name="categorie_bas">Bas</string>
+    <string name="categorie_robe">Robe</string>
+    <string name="categorie_veste">Veste</string>
+    <string name="categorie_manteau">Manteau</string>
+    <string name="categorie_chaussures">Chaussures</string>
+    <string name="categorie_accessoire">Accessoire</string>
+    <string name="categorie_couvre_chef">Couvre-chef</string>
+    <string name="categorie_autre">Autre</string>
+
+    <string name="saison_printemps">Printemps</string>
+    <string name="saison_ete">Été</string>
+    <string name="saison_automne">Automne</string>
+    <string name="saison_hiver">Hiver</string>
+
+    <string name="chaleur_leger">Léger</string>
+    <string name="chaleur_moyen">Moyen</string>
+    <string name="chaleur_chaud">Chaud</string>
 </resources>
