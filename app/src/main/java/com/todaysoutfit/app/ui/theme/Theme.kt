@@ -5,7 +5,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
 private val Couleurs = lightColorScheme(
-    primary = VertSauge,
+    primary = VertFonce,
     onPrimary = Blanc,
     primaryContainer = VertClair,
     onPrimaryContainer = VertFonce,

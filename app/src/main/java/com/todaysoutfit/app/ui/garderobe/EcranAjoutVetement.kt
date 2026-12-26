@@ -31,7 +31,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
@@ -40,10 +39,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -78,7 +75,6 @@ import com.todaysoutfit.app.R
 import com.todaysoutfit.app.domain.Categorie
 import com.todaysoutfit.app.domain.Chaleur
 import com.todaysoutfit.app.domain.Saison
-import com.todaysoutfit.app.ui.theme.VertFonce
 
 // Côté du cadre de la photo, qui est carré
 private val TAILLE_CADRE = 140.dp
@@ -172,16 +168,11 @@ fun EcranAjoutVetement(
             onClick = viewModel::enregistrer,
             enabled = !formulaire.enCours,
             modifier = Modifier.fillMaxWidth(),
-            colors = couleursBouton(),
         ) {
             Text(stringResource(R.string.enregistrer))
         }
     }
 }
-
-// Boutons en vert foncé
-@Composable
-private fun couleursBouton() = ButtonDefaults.buttonColors(containerColor = VertFonce)
 
 @Composable
 private fun ChoixPhoto(
@@ -277,7 +268,6 @@ private fun CadreVide(erreur: Boolean, onGalerie: () -> Unit, onAppareilPhoto: (
         SeparateurOu()
         Button(
             onClick = onAppareilPhoto,
-            colors = couleursBouton(),
             contentPadding = PaddingValues(horizontal = 16.dp),
         ) {
             Icon(painterResource(R.drawable.ic_appareil_photo), contentDescription = null, Modifier.size(18.dp))
@@ -393,8 +383,6 @@ private fun ChampTexte(titre: String, valeur: String, onChange: (String) -> Unit
         singleLine = true,
         // Le clavier commence par une majuscule
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-        // Trait et titre en vert foncé quand le champ est sélectionné
-        colors = TextFieldDefaults.colors(focusedIndicatorColor = VertFonce, focusedLabelColor = VertFonce),
     )
 }
 
@@ -455,7 +443,7 @@ private fun TitreSection(titre: String) {
             style = MaterialTheme.typography.titleSmall,
         )
         // Du vert foncé à gauche au vert clair à droite
-        val degrade = Brush.horizontalGradient(listOf(VertFonce, MaterialTheme.colorScheme.primaryContainer))
+        val degrade = Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer))
         Box(Modifier.fillMaxWidth().height(2.dp).background(degrade))
     }
 }
@@ -472,11 +460,7 @@ private fun ChoixImpermeable(impermeable: Boolean, onChange: (Boolean) -> Unit) 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(stringResource(R.string.impermeable), style = MaterialTheme.typography.titleMedium)
-        Switch(
-            checked = impermeable,
-            onCheckedChange = null,
-            colors = SwitchDefaults.colors(checkedTrackColor = VertFonce),
-        )
+        Switch(checked = impermeable, onCheckedChange = null)
     }
 }
 
