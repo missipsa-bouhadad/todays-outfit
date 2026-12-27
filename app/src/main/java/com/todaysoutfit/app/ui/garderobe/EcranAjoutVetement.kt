@@ -11,7 +11,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,21 +23,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -53,28 +48,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.todaysoutfit.app.R
-import com.todaysoutfit.app.domain.Categorie
-import com.todaysoutfit.app.domain.Chaleur
-import com.todaysoutfit.app.domain.Saison
+import com.todaysoutfit.app.ui.theme.MARGE_HAUT
 
 // Côté du cadre de la photo, qui est carré
 private val TAILLE_CADRE = 140.dp
@@ -105,12 +94,13 @@ fun EcranAjoutVetement(
             // Laisse la place au clavier
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, top = 28.dp, end = 16.dp, bottom = 16.dp),
+            // En bas : assez d'espace pour que les boutons d'Android ne cachent pas Enregistrer
+            .padding(start = 16.dp, top = MARGE_HAUT, end = 16.dp, bottom = 60.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // La photo à gauche, le nom et la couleur à droite
         Row(
-            modifier = Modifier.padding(bottom = 20.dp),
+            modifier = Modifier.padding(bottom = 32.dp),
             horizontalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             ChoixPhoto(
@@ -128,38 +118,26 @@ fun EcranAjoutVetement(
                 ChampTexte(stringResource(R.string.couleur), formulaire.couleur, viewModel::changerCouleur)
             }
         }
-        ChoixPuces(
-            titre = stringResource(R.string.categorie),
-            valeurs = Categorie.entries,
-            libelle = { stringResource(it.libelle) },
-            estChoisie = { it == formulaire.categorie },
-            onClic = viewModel::changerCategorie,
-            erreur = if (formulaire.afficherErreurs && formulaire.categorie == null) {
+        ChoixCaracteristiques(
+            categorie = formulaire.categorie,
+            saisons = formulaire.saisons,
+            chaleur = formulaire.chaleur,
+            impermeable = formulaire.impermeable,
+            onCategorie = viewModel::changerCategorie,
+            onSaison = viewModel::changerSaison,
+            onChaleur = viewModel::changerChaleur,
+            onImpermeable = viewModel::changerImpermeable,
+            erreurCategorie = if (formulaire.afficherErreurs && formulaire.categorie == null) {
                 stringResource(R.string.erreur_categorie)
             } else {
                 null
             },
-        )
-        ChoixPuces(
-            titre = stringResource(R.string.saisons),
-            valeurs = Saison.entries,
-            libelle = { stringResource(it.libelle) },
-            estChoisie = { it in formulaire.saisons },
-            onClic = viewModel::changerSaison,
-            erreur = if (formulaire.afficherErreurs && formulaire.saisons.isEmpty()) {
+            erreurSaisons = if (formulaire.afficherErreurs && formulaire.saisons.isEmpty()) {
                 stringResource(R.string.erreur_saisons)
             } else {
                 null
             },
         )
-        ChoixPuces(
-            titre = stringResource(R.string.chaleur),
-            valeurs = Chaleur.entries,
-            libelle = { stringResource(it.libelle) },
-            estChoisie = { it == formulaire.chaleur },
-            onClic = viewModel::changerChaleur,
-        )
-        ChoixImpermeable(formulaire.impermeable, viewModel::changerImpermeable)
 
         if (formulaire.echec) {
             TexteErreur(stringResource(R.string.erreur_enregistrement))
@@ -167,7 +145,7 @@ fun EcranAjoutVetement(
         Button(
             onClick = viewModel::enregistrer,
             enabled = !formulaire.enCours,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.padding(top = 16.dp).fillMaxWidth(),
         ) {
             Text(stringResource(R.string.enregistrer))
         }
@@ -360,11 +338,11 @@ private fun SeparateurOu() {
 }
 
 // Compose n'a pas de bordure en pointillés toute faite : on la dessine
-private fun Modifier.bordurePointillee(couleur: Color) = drawBehind {
+fun Modifier.bordurePointillee(couleur: Color, forme: Shape = RoundedCornerShape(20.dp)) = drawBehind {
     val tiret = 6.dp.toPx()
-    drawRoundRect(
+    drawOutline(
+        outline = forme.createOutline(size, layoutDirection, this),
         color = couleur,
-        cornerRadius = CornerRadius(20.dp.toPx()),
         style = Stroke(
             width = 1.5.dp.toPx(),
             pathEffect = PathEffect.dashPathEffect(floatArrayOf(tiret, tiret)),
@@ -384,105 +362,4 @@ private fun ChampTexte(titre: String, valeur: String, onChange: (String) -> Unit
         // Le clavier commence par une majuscule
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
     )
-}
-
-// Un titre et des puces à choisir. <T> : marche pour les catégories, les saisons et la chaleur
-@Composable
-private fun <T> ChoixPuces(
-    titre: String,
-    valeurs: List<T>,
-    libelle: @Composable (T) -> String,
-    estChoisie: (T) -> Boolean,
-    onClic: (T) -> Unit,
-    erreur: String? = null,
-) {
-    Column {
-        TitreSection(titre)
-        // FlowRow : passe à la ligne quand il n'y a plus de place
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            valeurs.forEach { valeur ->
-                val choisie = estChoisie(valeur)
-                FilterChip(
-                    selected = choisie,
-                    onClick = { onClic(valeur) },
-                    label = { Text(libelle(valeur)) },
-                    // Cercle vide, qui se remplit quand la puce est choisie
-                    leadingIcon = {
-                        Icon(
-                            painterResource(if (choisie) R.drawable.ic_cercle_coche else R.drawable.ic_cercle_vide),
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    },
-                )
-            }
-        }
-        if (erreur != null) TexteErreur(erreur)
-    }
-}
-
-// Un onglet : bord droit à gauche, pente douce à droite
-private val FormeOnglet = GenericShape { taille, _ ->
-    val pente = taille.height
-    lineTo(taille.width - pente, 0f)
-    cubicTo(taille.width - pente / 2, 0f, taille.width - pente / 2, taille.height, taille.width, taille.height)
-    lineTo(0f, taille.height)
-    close()
-}
-
-// Le titre dans un onglet clair, posé sur une barre en dégradé
-@Composable
-private fun TitreSection(titre: String) {
-    Column(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-        Text(
-            text = titre,
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.primaryContainer, FormeOnglet)
-                .padding(start = 16.dp, end = 32.dp, top = 4.dp, bottom = 4.dp)
-                .semantics { heading() },
-            style = MaterialTheme.typography.titleSmall,
-        )
-        // Du vert foncé à gauche au vert clair à droite
-        val degrade = Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.primaryContainer))
-        Box(Modifier.fillMaxWidth().height(2.dp).background(degrade))
-    }
-}
-
-@Composable
-private fun ChoixImpermeable(impermeable: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        // Toute la ligne est touchable, pas seulement l'interrupteur
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(value = impermeable, role = Role.Switch, onValueChange = onChange)
-            .padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(stringResource(R.string.impermeable), style = MaterialTheme.typography.titleMedium)
-        Switch(checked = impermeable, onCheckedChange = null)
-    }
-}
-
-// Une petite icône et le message, en rouge
-@Composable
-private fun TexteErreur(texte: String) {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            painterResource(R.drawable.ic_erreur),
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-            tint = MaterialTheme.colorScheme.error,
-        )
-        Text(
-            text = texte,
-            // liveRegion : TalkBack lit le message dès qu'il apparaît
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodySmall,
-        )
-    }
 }

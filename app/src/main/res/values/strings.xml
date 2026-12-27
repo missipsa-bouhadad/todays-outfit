@@ -9,6 +9,26 @@
 
     <string name="retour">Retour</string>
     <string name="ajouter_vetement">Ajouter un vêtement</string>
+    <string name="garde_robe_vide">Votre garde-robe est vide. Ajoutez votre premier vêtement pour commencer.</string>
+    <string name="aucun_resultat">Aucun vêtement ne correspond à votre recherche.</string>
+    <plurals name="nombre_vetements">
+        <item quantity="one">%1$d vêtement</item>
+        <item quantity="many">%1$d vêtements</item>
+        <item quantity="other">%1$d vêtements</item>
+    </plurals>
+    <string name="afficher_grille">Afficher en grille</string>
+    <string name="afficher_carrousel">Afficher en carrousel</string>
+    <string name="compteur">%1$d / %2$d</string>
+    <string name="compteur_description">Vêtement %1$d sur %2$d</string>
+    <string name="rechercher">Rechercher</string>
+    <string name="effacer_recherche">Effacer la recherche</string>
+    <string name="filtres">Filtres</string>
+    <string name="filtres_actifs">Filtres (%1$d)</string>
+    <string name="effacer">Effacer</string>
+    <string name="filtrer">Filtrer</string>
+    <string name="chaleur_moyenne">Chaleur moyenne</string>
+    <string name="voir_infos">Voir les infos</string>
+    <string name="voir_photo">Voir la photo</string>
     <string name="photo_vetement">Photo du vêtement</string>
     <string name="prendre_photo">Prendre une photo</string>
     <string name="choisir_photo">Choisir une photo</string>
