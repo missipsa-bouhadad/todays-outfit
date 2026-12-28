@@ -9,6 +9,12 @@
 
     <string name="retour">Retour</string>
     <string name="ajouter_vetement">Ajouter un vêtement</string>
+    <string name="modifier_vetement">Modifier le vêtement</string>
+    <string name="confirmer_suppression">Supprimer ce vêtement ?</string>
+    <string name="consequence_suppression">Il disparaîtra de votre garde-robe, mais votre historique sera conservé.</string>
+    <string name="modifier">Modifier</string>
+    <string name="supprimer">Supprimer</string>
+    <string name="annuler">Annuler</string>
     <string name="garde_robe_vide">Votre garde-robe est vide. Ajoutez votre premier vêtement pour commencer.</string>
     <string name="aucun_resultat">Aucun vêtement ne correspond à votre recherche.</string>
     <plurals name="nombre_vetements">
@@ -28,6 +34,8 @@
     <string name="filtrer">Filtrer</string>
     <string name="chaleur_moyenne">Chaleur moyenne</string>
     <string name="voir_infos">Voir les infos</string>
+    <string name="voir_actions">Voir les actions</string>
+    <string name="cacher_actions">Cacher les actions</string>
     <string name="voir_photo">Voir la photo</string>
     <string name="photo_vetement">Photo du vêtement</string>
     <string name="prendre_photo">Prendre une photo</string>

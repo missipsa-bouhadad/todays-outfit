@@ -78,20 +78,7 @@ fun CarteVetement(vetement: Vetement, onClic: () -> Unit) {
 @Composable
 fun ContenuCarte(vetement: Vetement, styleNom: TextStyle, margesNom: PaddingValues) {
     Column {
-        // Le nom, ou la catégorie s'il n'y en a pas. C'est la carte qui arrondit les coins du bandeau
-        Text(
-            text = vetement.nom ?: stringResource(vetement.categorie.libelle),
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(margesNom),
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = styleNom,
-        )
-        HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
+        BandeauNom(vetement, styleNom, margesNom)
         AsyncImage(
             model = vetement.photo,
             // Le bandeau décrit déjà le vêtement
@@ -101,4 +88,22 @@ fun ContenuCarte(vetement: Vetement, styleNom: TextStyle, margesNom: PaddingValu
             contentScale = ContentScale.Crop,
         )
     }
+}
+
+// Le nom, ou la catégorie s'il n'y en a pas, et un trait fin. C'est la carte qui arrondit les coins du bandeau
+@Composable
+fun BandeauNom(vetement: Vetement, style: TextStyle, marges: PaddingValues) {
+    Text(
+        text = vetement.nom ?: stringResource(vetement.categorie.libelle),
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(marges),
+        fontWeight = FontWeight.Bold,
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        style = style,
+    )
+    HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outline)
 }

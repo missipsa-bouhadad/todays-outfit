@@ -67,6 +67,7 @@ fun EcranGardeRobe(
     // La hauteur cachée par la barre du bas : la liste passe derrière
     margeBas: Dp,
     onAjouter: () -> Unit,
+    onModifier: (Long) -> Unit,
     viewModel: GardeRobeViewModel = viewModel(factory = GardeRobeViewModel.Factory),
 ) {
     // Les vêtements à afficher et les filtres appliqués, null tant que la base n'a pas répondu
@@ -79,6 +80,8 @@ fun EcranGardeRobe(
     var affichage by rememberSaveable { mutableStateOf(Affichage.CARROUSEL) }
     // L'id de la carte de la grille affichée en grand, null si aucune ne l'est
     var agrandi by rememberSaveable { mutableStateOf<Long?>(null) }
+    // L'id du vêtement à supprimer, en attendant la confirmation
+    var aSupprimer by rememberSaveable { mutableStateOf<Long?>(null) }
 
     // Gère le champ en cours de saisie : sert à quitter la recherche et fermer le clavier
     val focus = LocalFocusManager.current
@@ -104,13 +107,34 @@ fun EcranGardeRobe(
                 onFiltrer = { menuOuvert = true },
                 onAgrandir = { id -> agrandi = id },
                 onAjouter = onAjouter,
+                onModifier = onModifier,
+                onSupprimer = { id -> aSupprimer = id },
             )
         }
     }
 
     // Afficher la carte en grand quand on touche une petite carte de la grille
     etat?.vetements?.find { it.id == agrandi }?.let { vetement ->
-        CarteAgrandie(vetement, onFermer = { agrandi = null })
+        CarteAgrandie(
+            vetement = vetement,
+            onFermer = { agrandi = null },
+            onModifier = {
+                agrandi = null
+                onModifier(vetement.id)
+            },
+            onSupprimer = { aSupprimer = vetement.id },
+        )
+    }
+
+    aSupprimer?.let { id ->
+        ConfirmationSuppression(
+            onConfirmer = {
+                viewModel.supprimer(id)
+                aSupprimer = null
+                agrandi = null
+            },
+            onAnnuler = { aSupprimer = null },
+        )
     }
 
     if (menuOuvert) {
@@ -133,6 +157,8 @@ private fun ListeVetements(
     onFiltrer: () -> Unit,
     onAgrandir: (Long) -> Unit,
     onAjouter: () -> Unit,
+    onModifier: (Long) -> Unit,
+    onSupprimer: (Long) -> Unit,
 ) {
     // Adaptive : le nombre de colonnes s'adapte à la largeur de l'écran
     // Lazy : seules les cartes visibles à l'écran sont dessinées
@@ -167,7 +193,9 @@ private fun ListeVetements(
         when (affichage) {
             Affichage.CARROUSEL -> {
                 if (etat.vetements.isNotEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }) { Carrousel(etat.vetements, MARGE_COTES) }
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Carrousel(etat.vetements, MARGE_COTES, onModifier, onSupprimer)
+                    }
                 }
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     val espaceHaut = when (etat.vetements.size) {

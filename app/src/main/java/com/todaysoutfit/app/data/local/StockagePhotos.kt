@@ -61,6 +61,11 @@ class StockagePhotos(private val context: Context) {
         }
     }
 
+    // Efface une photo remplacée par une autre
+    suspend fun effacer(chemin: String) {
+        withContext(Dispatchers.IO) { File(chemin).delete() }
+    }
+
     // Supprime les photos temporaires de la caméra (une fois le vêtement enregistré)
     fun viderPhotosTemporaires() {
         dossierAppareilPhoto.deleteRecursively()

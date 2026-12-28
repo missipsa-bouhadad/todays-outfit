@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 // Tout ce que l'écran doit afficher
 data class EtatGardeRobe(
@@ -25,7 +26,7 @@ data class EtatGardeRobe(
 )
 
 // Donne à l'écran la liste des vêtements filtrée, toujours à jour
-class GardeRobeViewModel(repository: VetementRepository) : ViewModel() {
+class GardeRobeViewModel(private val repository: VetementRepository) : ViewModel() {
     // MutableStateFlow : prévient ceux qui l'écoutent (ici c'est combine) quand sa valeur change
     // Filtres() : la valeur de départ, aucun filtre
     private val filtres = MutableStateFlow(Filtres())
@@ -55,6 +56,10 @@ class GardeRobeViewModel(repository: VetementRepository) : ViewModel() {
 
     fun changerFiltres(nouveaux: Filtres) {
         filtres.value = nouveaux
+    }
+
+    fun supprimer(id: Long) {
+        viewModelScope.launch { repository.supprimer(id) }
     }
 
     companion object {

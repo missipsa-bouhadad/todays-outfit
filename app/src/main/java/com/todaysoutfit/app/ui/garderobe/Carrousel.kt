@@ -40,7 +40,12 @@ private val ESPACE_CARTES = 12.dp
 // Les grandes cartes, qu'on fait glisser de droite à gauche
 // marge : la marge de l'écran, que le carrousel dépasse pour aller jusqu'aux bords
 @Composable
-fun Carrousel(vetements: List<Vetement>, marge: Dp) {
+fun Carrousel(
+    vetements: List<Vetement>,
+    marge: Dp,
+    onModifier: (Long) -> Unit,
+    onSupprimer: (Long) -> Unit,
+) {
     val position = rememberPagerState { vetements.size }
     // Sert à lancer le défilement depuis un clic
     val scope = rememberCoroutineScope()
@@ -77,6 +82,8 @@ fun Carrousel(vetements: List<Vetement>, marge: Dp) {
                             scope.launch { position.animateScrollToPage(page) }
                         }
                     },
+                    onModifier = { onModifier(vetement.id) },
+                    onSupprimer = { onSupprimer(vetement.id) },
                     modifier = Modifier.fillMaxWidth().graphicsLayer {
                         // 0 : carte en cours, 1 : carte de droite, -1 : carte de gauche
                         val distance = (page - position.currentPage - position.currentPageOffsetFraction).coerceIn(-1f, 1f)
@@ -86,10 +93,12 @@ fun Carrousel(vetements: List<Vetement>, marge: Dp) {
                         // Elles rétrécissent vers la carte en cours, pour rester près d'elle
                         transformOrigin = TransformOrigin(if (distance > 0) 0f else 1f, 0.5f)
                     },
+                    // Si la carte est au milieu, elle est active
+                    active = page == position.currentPage,
                 )
             }
         }
-        // Inutile avec une seule carte
+        // S'il y a plusieurs cartes, affiche le compteur (« 2 / 5 »)
         if (vetements.size > 1) Compteur(position)
     }
 }

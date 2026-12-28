@@ -59,9 +59,25 @@ class VetementDaoTest {
     }
 
     @Test
-    fun vetementSupprimeEstMasque() = runBlocking {
-        database.vetementDao().ajouter(manteau.copy(supprime = true))
+    fun vetementModifieGardeSonId() = runBlocking {
+        val dao = database.vetementDao()
+        val id = dao.ajouter(manteau)
+        val modifie = manteau.copy(id = id, photo = "autre.jpg", nom = null, saisons = listOf(Saison.HIVER))
 
-        assertEquals(emptyList<Vetement>(), database.vetementDao().observerTous().first())
+        dao.modifier(modifie)
+
+        assertEquals(listOf(modifie), dao.observerTous().first())
+    }
+
+    @Test
+    fun vetementSupprimeEstMasqueMaisConserve() = runBlocking {
+        val dao = database.vetementDao()
+        val idSupprime = dao.ajouter(manteau)
+        val idGarde = dao.ajouter(manteau)
+
+        dao.supprimer(idSupprime)
+
+        assertEquals(listOf(manteau.copy(id = idGarde)), dao.observerTous().first())
+        assertEquals(manteau.copy(id = idSupprime, supprime = true), dao.trouver(idSupprime))
     }
 }

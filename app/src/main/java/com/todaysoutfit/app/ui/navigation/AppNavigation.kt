@@ -23,21 +23,27 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.todaysoutfit.app.R
 import com.todaysoutfit.app.ui.calendrier.EcranCalendrier
 import com.todaysoutfit.app.ui.garderobe.EcranAjoutVetement
 import com.todaysoutfit.app.ui.garderobe.EcranGardeRobe
+import com.todaysoutfit.app.ui.garderobe.PARAM_ID
 import com.todaysoutfit.app.ui.meteo.EcranMeteo
 import com.todaysoutfit.app.ui.partage.EcranPartage
 import com.todaysoutfit.app.ui.tenues.EcranTenues
 import com.todaysoutfit.app.ui.theme.TodaysOutfitTheme
 
-// Route du formulaire
+// Routes du formulaire : vide pour ajouter, déjà rempli pour modifier
 private const val ROUTE_AJOUT_VETEMENT = "ajout_vetement"
+private const val MODIFICATION_VETEMENT = "modification_vetement"
+// Les accolades sont remplacées par l'id du vêtement
+private const val ROUTE_MODIFICATION_VETEMENT = "$MODIFICATION_VETEMENT/{$PARAM_ID}"
 
 // Je suis conscient que TopAppBar est expérimental (il peut changer) et j'accepte de l'utiliser
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,7 +54,7 @@ fun AppNavigation() {
     val ecranActuel by navController.currentBackStackEntryAsState()
     val routeActuelle = ecranActuel?.destination?.route
     // true : on affiche la flèche retour et on cache la barre du bas
-    val horsOnglets = routeActuelle == ROUTE_AJOUT_VETEMENT
+    val horsOnglets = routeActuelle == ROUTE_AJOUT_VETEMENT || routeActuelle == ROUTE_MODIFICATION_VETEMENT
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -110,6 +116,10 @@ fun AppNavigation() {
                 EcranGardeRobe(
                     margeBas = margeBas,
                     onAjouter = { navController.navigate(ROUTE_AJOUT_VETEMENT) { launchSingleTop = true } },
+                    // Au clic sur le crayon : met la vraie valeur de l'id dans la route
+                    onModifier = { id ->
+                        navController.navigate("$MODIFICATION_VETEMENT/$id") { launchSingleTop = true }
+                    },
                 )
             }
             composable(Onglet.TENUES.route) { EcranTenues() }
@@ -117,6 +127,13 @@ fun AppNavigation() {
             composable(Onglet.PARTAGE.route) { EcranPartage() }
             composable(ROUTE_AJOUT_VETEMENT) {
                 EcranAjoutVetement(onEnregistre = { fermer(navController, ROUTE_AJOUT_VETEMENT) })
+            }
+            composable(
+                route = ROUTE_MODIFICATION_VETEMENT,
+                // Déclare le paramètre id de la route : c'est un nombre. Sa vraie valeur est donnée par navigate(), au clic
+                arguments = listOf(navArgument(PARAM_ID) { type = NavType.LongType }),
+            ) {
+                EcranAjoutVetement(onEnregistre = { fermer(navController, ROUTE_MODIFICATION_VETEMENT) })
             }
         }
     }
@@ -131,6 +148,7 @@ private fun fermer(navController: NavController, route: String) {
 private fun titreDe(route: String?): Int = when (route) {
     null, Onglet.METEO.route -> R.string.app_name
     ROUTE_AJOUT_VETEMENT -> R.string.ajouter_vetement
+    ROUTE_MODIFICATION_VETEMENT -> R.string.modifier_vetement
     else -> Onglet.entries.first { it.route == route }.titre
 }
 
