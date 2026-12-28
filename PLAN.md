@@ -20,6 +20,7 @@ Comment nous réalisons l'application décrite dans [SPECS.md](SPECS.md).
 | Petites données (ex. réglages) | DataStore | Bibliothèque Android pour garder quelques valeurs simples (clé → valeur), sans créer de table |
 | Appels API | Retrofit + kotlinx.serialization | Retrofit : bibliothèque pour envoyer les requêtes aux API et recevoir les réponses<br>kotlinx.serialization : bibliothèque pour convertir le JSON en objets Kotlin (et inversement) |
 | Affichage des images | Coil | Bibliothèque pour charger et afficher les images (photos du téléphone et du serveur) |
+| Retrait du fond des photos | ML Kit Subject Segmentation (Google Play Services, bêta) | Outil Google gratuit, qui travaille sur le téléphone : la photo n'est pas envoyée. Internet est nécessaire la première fois, pour télécharger le modèle |
 | Localisation | Fused Location Provider (Google Play Services) | Service Google gratuit pour obtenir la position, même avec le Wi-Fi seul |
 | Tests | JUnit | Bibliothèque pour écrire des tests automatiques, surtout pour les règles de composition d'une tenue |
 
@@ -84,6 +85,7 @@ Les tables sont créées au fur et à mesure, avec la fonctionnalité qui en a b
 ## 5. Choix importants
 
 - **Photos** : copiées et réduites dans le stockage privé de l'app. La base garde seulement le chemin du fichier.
+- **Photo sans fond** : elle remplace la photo du vêtement dans l'app. La photo de la galerie ne change pas.
 - **Suppression d'un vêtement** : il est marqué « supprimé » et masqué, pas effacé, pour conserver l'historique.
 - **Tenue portée** : elle garde sa propre liste de vêtements. Modifier une tenue plus tard ne change donc pas le passé.
 - **Suggestion** : on écarte les vêtements inadaptés à la météo, on note les autres (chaleur, pluie, saison, porté récemment), puis on tire au sort parmi les mieux notés pour varier.

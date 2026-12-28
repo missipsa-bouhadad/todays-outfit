@@ -184,7 +184,7 @@ private fun FacesCarte(
                 model = vetement.photo,
                 // La carte décrit déjà le vêtement
                 contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
                 contentScale = ContentScale.Crop,
             )
         }

@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.AsyncImage
 import com.todaysoutfit.app.R
+import com.todaysoutfit.app.data.local.estSansFond
 import com.todaysoutfit.app.ui.theme.MARGE_HAUT
 
 // Côté du cadre de la photo, qui est carré
@@ -88,6 +89,28 @@ fun EcranAjoutVetement(
         if (formulaire.enregistre) onEnregistre()
     }
 
+    // Tant que cette fenêtre est ouverte, le formulaire derrière est bloqué
+    formulaire.retrait?.let { retrait ->
+        FenetreRetraitFond(
+            retrait = retrait,
+            photo = formulaire.photo,
+            texteValider = stringResource(
+                if (formulaire.enregistrerApresRetrait) R.string.enregistrer else R.string.valider,
+            ),
+            onValider = viewModel::validerSansFond,
+            onAnnuler = viewModel::annulerRetrait,
+            onReessayer = { viewModel.retirerFond(formulaire.enregistrerApresRetrait) },
+        )
+    }
+
+    if (formulaire.rappelFond) {
+        RappelRetraitFond(
+            onRetirerFond = { viewModel.retirerFond(puisEnregistrer = true) },
+            onEnregistrer = viewModel::enregistrer,
+            onFermer = viewModel::fermerRappel,
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -108,6 +131,7 @@ fun EcranAjoutVetement(
                 erreur = formulaire.afficherErreurs && formulaire.photo == null,
                 nouvellePhotoTemporaire = viewModel::nouvellePhotoTemporaire,
                 onPhotoChoisie = viewModel::changerPhoto,
+                onRetirerFond = { viewModel.retirerFond(puisEnregistrer = false) },
             )
             // SpaceBetween : Nom tout en haut, Couleur tout en bas, comme le cadre
             Column(
@@ -158,6 +182,7 @@ private fun ChoixPhoto(
     erreur: Boolean,
     nouvellePhotoTemporaire: () -> Uri,
     onPhotoChoisie: (String) -> Unit,
+    onRetirerFond: () -> Unit,
 ) {
     // rememberSaveable : on retrouve ces valeurs même si Android ferme l'app pendant la prise de photo
     var photoTemporaire by rememberSaveable { mutableStateOf<String?>(null) }
@@ -189,7 +214,7 @@ private fun ChoixPhoto(
         if (photo == null) {
             CadreVide(erreur, ouvrirGalerie, ouvrirAppareilPhoto)
         } else {
-            PhotoChoisie(photo, ouvrirGalerie, ouvrirAppareilPhoto)
+            PhotoChoisie(photo, ouvrirGalerie, ouvrirAppareilPhoto, onRetirerFond)
         }
         if (erreur || appareilPhotoAbsent) Spacer(Modifier.height(8.dp))
         if (erreur) TexteErreur(stringResource(R.string.erreur_photo))
@@ -257,7 +282,12 @@ private fun CadreVide(erreur: Boolean, onGalerie: () -> Unit, onAppareilPhoto: (
 
 // La photo remplit le cadre, avec un crayon en bas à droite pour la modifier
 @Composable
-private fun PhotoChoisie(photo: String, onGalerie: () -> Unit, onAppareilPhoto: () -> Unit) {
+private fun PhotoChoisie(
+    photo: String,
+    onGalerie: () -> Unit,
+    onAppareilPhoto: () -> Unit,
+    onRetirerFond: () -> Unit,
+) {
     var menuOuvert by rememberSaveable { mutableStateOf(false) }
 
     Box(Modifier.size(TAILLE_CADRE).elevation()) {
@@ -280,6 +310,8 @@ private fun PhotoChoisie(photo: String, onGalerie: () -> Unit, onAppareilPhoto: 
             onFermer = { menuOuvert = false },
             onGalerie = onGalerie,
             onAppareilPhoto = onAppareilPhoto,
+            // Le fond ne se retire qu'une fois
+            onRetirerFond = if (estSansFond(photo)) null else onRetirerFond,
         )
     }
 }
@@ -287,26 +319,49 @@ private fun PhotoChoisie(photo: String, onGalerie: () -> Unit, onAppareilPhoto: 
 // Le menu qui sort du bas de l'écran
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MenuPhoto(onFermer: () -> Unit, onGalerie: () -> Unit, onAppareilPhoto: () -> Unit) {
+private fun MenuPhoto(
+    onFermer: () -> Unit,
+    onGalerie: () -> Unit,
+    onAppareilPhoto: () -> Unit,
+    onRetirerFond: (() -> Unit)?, // null : la ligne n'est pas affichée
+) {
     ModalBottomSheet(onDismissRequest = onFermer) {
         LigneMenu(R.drawable.ic_galerie, stringResource(R.string.choisir_galerie)) {
             onFermer()
             onGalerie()
         }
-        HorizontalDivider(
-            modifier = Modifier.padding(horizontal = 24.dp),
-            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
-        )
+        SeparateurMenu()
         LigneMenu(R.drawable.ic_appareil_photo, stringResource(R.string.prendre_photo)) {
             onFermer()
             onAppareilPhoto()
+        }
+        if (onRetirerFond != null) {
+            SeparateurMenu()
+            // Unspecified : garde les couleurs de la baguette
+            LigneMenu(R.drawable.ic_baguette_magique, stringResource(R.string.retirer_fond), Color.Unspecified) {
+                onFermer()
+                onRetirerFond()
+            }
         }
         Spacer(Modifier.height(16.dp))
     }
 }
 
 @Composable
-private fun LigneMenu(icone: Int, texte: String, onClic: () -> Unit) {
+private fun SeparateurMenu() {
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = 24.dp),
+        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+    )
+}
+
+@Composable
+private fun LigneMenu(
+    icone: Int,
+    texte: String,
+    couleurIcone: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    onClic: () -> Unit,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -315,7 +370,7 @@ private fun LigneMenu(icone: Int, texte: String, onClic: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(icone), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(painterResource(icone), contentDescription = null, tint = couleurIcone)
         Text(texte, style = MaterialTheme.typography.bodyLarge)
     }
 }

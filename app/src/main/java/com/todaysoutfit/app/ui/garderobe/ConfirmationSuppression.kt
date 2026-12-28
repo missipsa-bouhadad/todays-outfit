@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -40,7 +41,7 @@ fun ConfirmationSuppression(onConfirmer: () -> Unit, onAnnuler: () -> Unit) {
                 }
             }
         },
-        icon = { IconeLumineuse() },
+        icon = { IconeLumineuse(R.drawable.ic_supprimer, MaterialTheme.colorScheme.primary) },
         title = {
             Text(
                 text = stringResource(R.string.confirmer_suppression),
@@ -54,11 +55,11 @@ fun ConfirmationSuppression(onConfirmer: () -> Unit, onAnnuler: () -> Unit) {
     )
 }
 
-// La poubelle dans un rond, avec un halo vert tout autour
+// Une icône dans un rond, avec un halo vert tout autour
 @Composable
-private fun IconeLumineuse() {
+fun IconeLumineuse(icone: Int, couleur: Color) {
     Icon(
-        painterResource(R.drawable.ic_supprimer),
+        painterResource(icone),
         contentDescription = null,
         modifier = Modifier
             .padding(8.dp)
@@ -69,6 +70,6 @@ private fun IconeLumineuse() {
             .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
             .padding(14.dp)
             .size(28.dp),
-        tint = MaterialTheme.colorScheme.primary,
+        tint = couleur,
     )
 }

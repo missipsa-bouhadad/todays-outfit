@@ -84,7 +84,8 @@ fun ContenuCarte(vetement: Vetement, styleNom: TextStyle, margesNom: PaddingValu
             // Le bandeau décrit déjà le vêtement
             contentDescription = null,
             // weight : la photo prend toute la hauteur qui reste
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            // Du blanc derrière, visible si le fond de la photo a été retiré
+            modifier = Modifier.weight(1f).fillMaxWidth().background(MaterialTheme.colorScheme.surface),
             contentScale = ContentScale.Crop,
         )
     }

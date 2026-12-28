@@ -11,12 +11,18 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.todaysoutfit.app.TodaysOutfitApp
+import com.todaysoutfit.app.data.local.EtapeRetrait
+import com.todaysoutfit.app.data.local.ModeleAbsentException
+import com.todaysoutfit.app.data.local.RetraitFond
 import com.todaysoutfit.app.data.local.StockagePhotos
 import com.todaysoutfit.app.data.local.Vetement
+import com.todaysoutfit.app.data.local.estSansFond
 import com.todaysoutfit.app.data.repository.VetementRepository
 import com.todaysoutfit.app.domain.Categorie
 import com.todaysoutfit.app.domain.Chaleur
 import com.todaysoutfit.app.domain.Saison
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,9 +33,29 @@ import java.io.IOException
 // Le nom du paramètre dans la route de modification, pas sa valeur
 const val PARAM_ID = "id"
 
+// En millisecondes
+private const val DUREE_MIN_ETAPE = 800L
+
+// Où en est le retrait du fond
+sealed interface EtatRetrait {
+    data class EnCours(val etape: EtapeRetrait) : EtatRetrait
+    // L'utilisateur doit encore valider ou refuser ce résultat
+    data class Termine(val photoSansFond: String) : EtatRetrait
+    // modeleAbsent : il manque Internet pour la première utilisation. Sinon, la photo ne convient pas
+    data class Echec(val modeleAbsent: Boolean) : EtatRetrait
+}
+
 // Tout ce que l'utilisateur a saisi, et ce que l'écran doit afficher
 data class FormulaireVetement(
     val photo: String? = null,
+    // null quand on ne retire pas de fond
+    val retrait: EtatRetrait? = null,
+    // Le rappel est affiché
+    val rappelFond: Boolean = false,
+    // Le retrait a déjà été essayé ou rappelé pour cette photo : on ne le rappelle plus
+    val fondPropose: Boolean = false,
+    // Retrait lancé depuis le rappel : valider le résultat enregistre aussi le vêtement
+    val enregistrerApresRetrait: Boolean = false,
     val nom: String = "",
     val couleur: String = "",
     val categorie: Categorie? = null,
@@ -49,12 +75,15 @@ data class FormulaireVetement(
 class AjoutVetementViewModel(
     private val repository: VetementRepository,
     private val photos: StockagePhotos,
+    private val retraitFond: RetraitFond,
     arguments: SavedStateHandle, // les valeurs données par la route
 ) : ViewModel() {
     // L'id du vêtement à modifier, null si on en ajoute un
     private val idVetement: Long? = arguments[PARAM_ID]
     // Le vêtement avant ses modifications, null si on en ajoute un
     private var original: Vetement? = null
+    // Le retrait du fond en cours, gardé pour pouvoir l'annuler
+    private var tacheRetrait: Job? = null
 
     // Version modifiable, réservée à ce fichier
     // En modification, le bouton reste désactivé tant que le vêtement n'est pas chargé
@@ -76,6 +105,7 @@ class AjoutVetementViewModel(
                 // Utile dans ce cas : Android ferme l'app pendant qu'on prend une photo, puis la rouvre.
                 // La nouvelle photo peut arriver avant ce chargement donc, on ne la remplace pas par l'ancienne
                 photo = it.photo ?: vetement.photo,
+                retrait = it.retrait,
                 nom = vetement.nom.orEmpty(),
                 couleur = vetement.couleur.orEmpty(),
                 categorie = vetement.categorie,
@@ -86,7 +116,49 @@ class AjoutVetementViewModel(
         }
     }
 
-    fun changerPhoto(photo: String) = _formulaire.update { it.copy(photo = photo, echec = false) }
+    fun changerPhoto(photo: String) =
+        _formulaire.update { it.copy(photo = photo, fondPropose = false, echec = false) }
+
+    fun retirerFond(puisEnregistrer: Boolean) {
+        val photo = _formulaire.value.photo ?: return
+        tacheRetrait?.cancel()
+        _formulaire.update {
+            it.copy(
+                retrait = EtatRetrait.EnCours(EtapeRetrait.DEBUT),
+                rappelFond = false,
+                fondPropose = true,
+                enregistrerApresRetrait = puisEnregistrer,
+            )
+        }
+        tacheRetrait = viewModelScope.launch {
+            val resultat = try {
+                val photoSansFond = retraitFond.retirer(photo) { etape ->
+                    _formulaire.update { it.copy(retrait = EtatRetrait.EnCours(etape)) }
+                    // Laisse le temps de lire le texte : certaines étapes sont très rapides
+                    delay(DUREE_MIN_ETAPE)
+                }
+                EtatRetrait.Termine(photoSansFond)
+            } catch (e: IOException) {
+                Log.e("AjoutVetement", "Retrait du fond impossible", e)
+                EtatRetrait.Echec(modeleAbsent = e is ModeleAbsentException)
+            }
+            _formulaire.update { it.copy(retrait = resultat) }
+        }
+    }
+
+    // L'utilisateur est content du résultat : il remplace la photo
+    fun validerSansFond(photoSansFond: String) {
+        _formulaire.update { it.copy(photo = photoSansFond, retrait = null) }
+        if (_formulaire.value.enregistrerApresRetrait) enregistrer()
+    }
+
+    // Annule le retrait en cours, ou refuse son résultat : la photo garde son fond
+    fun annulerRetrait() {
+        tacheRetrait?.cancel()
+        _formulaire.update { it.copy(retrait = null) }
+    }
+
+    fun fermerRappel() = _formulaire.update { it.copy(rappelFond = false) }
 
     fun changerNom(nom: String) = _formulaire.update { it.copy(nom = nom) }
 
@@ -115,7 +187,13 @@ class AjoutVetementViewModel(
             return
         }
 
-        _formulaire.update { it.copy(enCours = true, echec = false) }
+        // Une photo déjà enregistrée avec son fond a été acceptée ainsi : pas de rappel
+        if (saisie.photo != original?.photo && !estSansFond(saisie.photo) && !saisie.fondPropose) {
+            _formulaire.update { it.copy(rappelFond = true, fondPropose = true) }
+            return
+        }
+
+        _formulaire.update { it.copy(enCours = true, rappelFond = false, echec = false) }
         // viewModelScope est un scope fourni par Android : il arrête le travail si on quitte le formulaire
         // launch lance le travail sans bloquer l'écran
         viewModelScope.launch {
@@ -173,6 +251,7 @@ class AjoutVetementViewModel(
                 AjoutVetementViewModel(
                     container.vetementRepository,
                     container.stockagePhotos,
+                    container.retraitFond,
                     createSavedStateHandle(), // crée arguments, avec les paramètres de la route (l'id du vêtement à modifier)
                 )
             }

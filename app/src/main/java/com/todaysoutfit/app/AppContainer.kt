@@ -3,6 +3,7 @@ package com.todaysoutfit.app
 import android.content.Context
 import androidx.room.Room
 import com.todaysoutfit.app.data.local.AppDatabase
+import com.todaysoutfit.app.data.local.RetraitFond
 import com.todaysoutfit.app.data.local.StockagePhotos
 import com.todaysoutfit.app.data.repository.VetementRepository
 
@@ -14,4 +15,7 @@ class AppContainer(context: Context) {
     val vetementRepository = VetementRepository(database.vetementDao())
 
     val stockagePhotos = StockagePhotos(context)
+
+    // L'outil de Google est long à préparer, on le garde pour les retraits suivants
+    val retraitFond = RetraitFond(context, stockagePhotos)
 }
