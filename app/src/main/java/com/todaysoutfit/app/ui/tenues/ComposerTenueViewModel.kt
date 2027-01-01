@@ -30,7 +30,7 @@ data class FormulaireTenue(
     // false : on écrit le nom. true : on place les vêtements
     val nomValide: Boolean = false,
     // Dans l'ordre d'affichage : la dernière est devant les autres
-    val pieces: List<Piece> = emptyList(),
+    val vetementsPoses: List<VetementPose> = emptyList(),
     // Les mêmes vêtements, dans l'ordre où on les a ajoutés
     val choisis: List<Vetement> = emptyList(),
     // L'id du vêtement sélectionné, null si aucun ne l'est
@@ -66,26 +66,29 @@ class ComposerTenueViewModel(
 
     // Sélectionne le vêtement et le met devant les autres
     fun selectionner(id: Long) = _formulaire.update { formulaire ->
-        val (choisie, autres) = formulaire.pieces.partition { it.vetement.id == id }
-        formulaire.copy(pieces = autres + choisie, selection = id)
+        val (choisie, autres) = formulaire.vetementsPoses.partition { it.vetement.id == id }
+        formulaire.copy(vetementsPoses = autres + choisie, selection = id)
     }
 
     fun deselectionner() = _formulaire.update { it.copy(selection = null) }
 
-    fun deplacer(id: Long, dx: Float, dy: Float) = changerPiece(id) {
+    fun deplacer(id: Long, dx: Float, dy: Float) = changerVetementPose(id) {
         it.deplacer(dx, dy, _formulaire.value.hauteurEspace)
     }
 
-    fun transformer(id: Long, facteur: Float, angle: Float) = changerPiece(id) { it.transformer(facteur, angle) }
+    fun transformer(id: Long, facteur: Float, angle: Float) = changerVetementPose(id) { it.transformer(facteur, angle) }
 
-    private fun changerPiece(id: Long, changement: (Piece) -> Piece) = _formulaire.update { formulaire ->
-        formulaire.copy(pieces = formulaire.pieces.map { if (it.vetement.id == id) changement(it) else it })
-    }
+    private fun changerVetementPose(id: Long, changement: (VetementPose) -> VetementPose) =
+        _formulaire.update { formulaire ->
+            formulaire.copy(
+                vetementsPoses = formulaire.vetementsPoses.map { if (it.vetement.id == id) changement(it) else it },
+            )
+        }
 
     // Retire le vêtement de la tenue, pas de la garde-robe
     fun retirer(id: Long) = _formulaire.update { formulaire ->
         formulaire.copy(
-            pieces = formulaire.pieces.filter { it.vetement.id != id },
+            vetementsPoses = formulaire.vetementsPoses.filter { it.vetement.id != id },
             choisis = formulaire.choisis.filter { it.id != id },
             selection = null,
         )
@@ -93,12 +96,16 @@ class ComposerTenueViewModel(
 
     // Ajoute le vêtement à la tenue, ou le retire s'il y est déjà
     fun basculer(vetement: Vetement) {
-        val pieces = _formulaire.value.pieces
-        if (pieces.any { it.vetement.id == vetement.id }) return retirer(vetement.id)
-        if (pieces.size >= VETEMENTS_MAX) return
-        val dejaPoses = pieces.count { it.vetement.categorie == vetement.categorie }
+        val vetementsPoses = _formulaire.value.vetementsPoses
+        if (vetementsPoses.any { it.vetement.id == vetement.id }) return retirer(vetement.id)
+        if (vetementsPoses.size >= VETEMENTS_MAX) return
+        val dejaPoses = vetementsPoses.count { it.vetement.categorie == vetement.categorie }
         _formulaire.update {
-            it.copy(pieces = it.pieces + poser(vetement, dejaPoses, it.hauteurEspace), choisis = it.choisis + vetement, selection = null)
+            it.copy(
+                vetementsPoses = it.vetementsPoses + poser(vetement, dejaPoses, it.hauteurEspace),
+                choisis = it.choisis + vetement,
+                selection = null,
+            )
         }
     }
 
@@ -106,21 +113,21 @@ class ComposerTenueViewModel(
         val saisie = _formulaire.value
         // Évite d'enregistrer deux fois si on touche le bouton deux fois
         if (saisie.enCours || saisie.enregistre) return
-        if (saisie.nom.isBlank() || saisie.pieces.isEmpty()) return
+        if (saisie.nom.isBlank() || saisie.vetementsPoses.isEmpty()) return
 
         _formulaire.update { it.copy(enCours = true, echec = false) }
         viewModelScope.launch {
             try {
                 tenues.ajouter(
                     TenueEnregistree(nom = saisie.nom.trim()),
-                    saisie.pieces.mapIndexed { ordre, piece ->
+                    saisie.vetementsPoses.mapIndexed { ordre, vetementPose ->
                         TenueEnregistreeVetement(
                             tenueId = 0, // remplacé par le vrai id dans TenueDao
-                            vetementId = piece.vetement.id,
-                            x = piece.x,
-                            y = piece.y,
-                            taille = piece.taille,
-                            rotation = piece.rotation,
+                            vetementId = vetementPose.vetement.id,
+                            x = vetementPose.x,
+                            y = vetementPose.y,
+                            taille = vetementPose.taille,
+                            rotation = vetementPose.rotation,
                             ordre = ordre,
                         )
                     },

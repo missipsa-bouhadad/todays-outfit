@@ -80,7 +80,7 @@ fun BoutonEnregistrerTenue(viewModel: ComposerTenueViewModel) {
     val couleur = MaterialTheme.colorScheme.onPrimary
     TextButton(
         onClick = viewModel::enregistrer,
-        enabled = formulaire.pieces.isNotEmpty(),
+        enabled = formulaire.vetementsPoses.isNotEmpty(),
         colors = ButtonDefaults.textButtonColors(
             contentColor = couleur,
             disabledContentColor = couleur.copy(alpha = 0.5f),
@@ -109,7 +109,7 @@ private fun EtapeVetements(
             Box(Modifier.align(Alignment.Center)) { Message(stringResource(R.string.garde_robe_vide)) }
         } else {
             EspaceTenue(
-                pieces = formulaire.pieces,
+                vetementsPoses = formulaire.vetementsPoses,
                 selection = formulaire.selection,
                 onSelectionner = viewModel::selectionner,
                 onDeselectionner = viewModel::deselectionner,

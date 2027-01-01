@@ -58,18 +58,18 @@ class ComposerTenueViewModelTest {
     fun basculerAjoutePuisRetire() {
         viewModel.basculer(vetement(1))
         assertEquals(listOf(vetement(1)), formulaire.choisis)
-        assertEquals(listOf(1L), formulaire.pieces.map { it.vetement.id })
+        assertEquals(listOf(1L), formulaire.vetementsPoses.map { it.vetement.id })
 
         viewModel.basculer(vetement(1))
         assertEquals(emptyList<Vetement>(), formulaire.choisis)
-        assertEquals(emptyList<Piece>(), formulaire.pieces)
+        assertEquals(emptyList<VetementPose>(), formulaire.vetementsPoses)
     }
 
     @Test
     fun pasPlusDeVetementsQueLeMaximum() {
         for (id in 1L..VETEMENTS_MAX + 1L) viewModel.basculer(vetement(id))
 
-        assertEquals(VETEMENTS_MAX, formulaire.pieces.size)
+        assertEquals(VETEMENTS_MAX, formulaire.vetementsPoses.size)
         assertEquals(VETEMENTS_MAX, formulaire.choisis.size)
     }
 
@@ -79,7 +79,7 @@ class ComposerTenueViewModelTest {
 
         viewModel.selectionner(1)
 
-        assertEquals(listOf(2L, 3L, 1L), formulaire.pieces.map { it.vetement.id })
+        assertEquals(listOf(2L, 3L, 1L), formulaire.vetementsPoses.map { it.vetement.id })
         assertEquals(listOf(1L, 2L, 3L), formulaire.choisis.map { it.id })
     }
 
@@ -118,7 +118,7 @@ class ComposerTenueViewModelTest {
         withTimeout(5_000) { viewModel.formulaire.first { it.echec } }
 
         assertFalse(formulaire.enregistre)
-        assertEquals(1, formulaire.pieces.size)
+        assertEquals(1, formulaire.vetementsPoses.size)
     }
 
     @Test

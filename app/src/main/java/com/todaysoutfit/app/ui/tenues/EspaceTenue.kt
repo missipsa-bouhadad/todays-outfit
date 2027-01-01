@@ -53,7 +53,7 @@ import kotlin.math.sin
 // L'espace où on pose les vêtements et où on les déplace librement
 @Composable
 fun EspaceTenue(
-    pieces: List<Piece>,
+    vetementsPoses: List<VetementPose>,
     selection: Long?,
     onSelectionner: (Long) -> Unit,
     onDeselectionner: () -> Unit,
@@ -95,15 +95,15 @@ fun EspaceTenue(
             },
     ) {
         val espace = DpSize(maxWidth, maxHeight)
-        if (pieces.isEmpty()) {
+        if (vetementsPoses.isEmpty()) {
             Box(Modifier.align(Alignment.Center)) { Message(stringResource(R.string.espace_vide)) }
         }
-        for (piece in pieces) {
-            val id = piece.vetement.id
+        for (vetementPose in vetementsPoses) {
+            val id = vetementPose.vetement.id
             // key : Compose suit chaque vêtement par son id, même quand il passe devant les autres
             key(id) {
-                PiecePosee(
-                    piece = piece,
+                VetementDeplacable(
+                    vetementPose = vetementPose,
                     espace = espace,
                     selectionnee = id == selection,
                     onSelectionner = { onSelectionner(id) },
@@ -117,8 +117,8 @@ fun EspaceTenue(
 
 // Un vêtement qu'on peut sélectionner et déplacer. Sélectionné, il a un cadre et une croix pour le retirer
 @Composable
-private fun PiecePosee(
-    piece: Piece,
+private fun VetementDeplacable(
+    vetementPose: VetementPose,
     espace: DpSize,
     selectionnee: Boolean,
     onSelectionner: () -> Unit,
@@ -126,15 +126,15 @@ private fun PiecePosee(
     onRetirer: () -> Unit,
 ) {
     // Les gestes continuent pendant que ces valeurs changent : rememberUpdatedState leur donne toujours la dernière
-    val rotation by rememberUpdatedState(piece.rotation)
+    val rotation by rememberUpdatedState(vetementPose.rotation)
     val espaceActuel by rememberUpdatedState(espace)
     val deplacer by rememberUpdatedState(onDeplacer)
     val selectionner by rememberUpdatedState(onSelectionner)
     // Partagé avec la photo, pour placer la croix au coin du cadre
     val format = remember { mutableFloatStateOf(1f) }
 
-    PhotoPiece(
-        piece = piece,
+    PhotoVetementPose(
+        vetementPose = vetementPose,
         largeur = espace.width,
         modifier = Modifier
             // Sélectionné dès que le doigt se pose, pour pouvoir pincer tout de suite
@@ -168,16 +168,16 @@ private fun PiecePosee(
         format = format,
     )
     if (selectionnee) {
-        val taille = taillePiece(piece, espace.width, format.floatValue)
+        val taille = tailleAffichee(vetementPose, espace.width, format.floatValue)
         // Le coin en haut à droite du cadre, qui tourne avec le vêtement
-        val coin = Offset(taille.width.value / 2, -taille.height.value / 2).tourner(piece.rotation)
+        val coin = Offset(taille.width.value / 2, -taille.height.value / 2).tourner(vetementPose.rotation)
         val demi = TAILLE_TOUCHER / 2
         CroixRetirer(
             onRetirer,
             Modifier.offset(
                 // coerceIn : la croix reste dans l'espace, même si le coin en sort
-                x = (espace.width * piece.x + coin.x.dp).coerceIn(demi, espace.width - demi) - demi,
-                y = (espace.width * piece.y + coin.y.dp).coerceIn(demi, espace.height - demi) - demi,
+                x = (espace.width * vetementPose.x + coin.x.dp).coerceIn(demi, espace.width - demi) - demi,
+                y = (espace.width * vetementPose.y + coin.y.dp).coerceIn(demi, espace.height - demi) - demi,
             ),
         )
     }
@@ -204,34 +204,34 @@ fun CroixRetirer(onClic: () -> Unit, modifier: Modifier) {
 
 // La photo d'un vêtement, à sa place dans l'espace
 @Composable
-fun PhotoPiece(
-    piece: Piece,
+fun PhotoVetementPose(
+    vetementPose: VetementPose,
     largeur: Dp, // celle de l'espace
     modifier: Modifier = Modifier,
     // Largeur / hauteur de la photo, connue une fois la photo chargée
     format: MutableFloatState = remember { mutableFloatStateOf(1f) },
 ) {
-    val taille = taillePiece(piece, largeur, format.floatValue)
+    val taille = tailleAffichee(vetementPose, largeur, format.floatValue)
 
     AsyncImage(
-        model = photoRognee(piece.vetement.photo),
-        contentDescription = piece.vetement.nom ?: stringResource(piece.vetement.categorie.libelle),
+        model = photoRognee(vetementPose.vetement.photo),
+        contentDescription = vetementPose.vetement.nom ?: stringResource(vetementPose.vetement.categorie.libelle),
         onSuccess = { format.floatValue = it.result.image.width.toFloat() / it.result.image.height },
         modifier = Modifier
             // x et y donnent le centre, offset place le coin en haut à gauche
-            .offset(largeur * piece.x - taille.width / 2, largeur * piece.y - taille.height / 2)
+            .offset(largeur * vetementPose.x - taille.width / 2, largeur * vetementPose.y - taille.height / 2)
             .size(taille)
-            .rotate(piece.rotation)
+            .rotate(vetementPose.rotation)
             .then(modifier)
             // Coins arrondis seulement si la photo a encore son fond
-            .then(if (estSansFond(piece.vetement.photo)) Modifier else Modifier.clip(RoundedCornerShape(8.dp))),
+            .then(if (estSansFond(vetementPose.vetement.photo)) Modifier else Modifier.clip(RoundedCornerShape(8.dp))),
         contentScale = ContentScale.Fit,
     )
 }
 
 // format : largeur / hauteur de la photo
-private fun taillePiece(piece: Piece, largeur: Dp, format: Float): DpSize {
-    val grandCote = largeur * piece.taille
+private fun tailleAffichee(vetementPose: VetementPose, largeur: Dp, format: Float): DpSize {
+    val grandCote = largeur * vetementPose.taille
     return if (format > 1f) DpSize(grandCote, grandCote / format) else DpSize(grandCote * format, grandCote)
 }
 

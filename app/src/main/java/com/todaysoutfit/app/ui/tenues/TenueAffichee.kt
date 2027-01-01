@@ -15,18 +15,18 @@ import com.todaysoutfit.app.data.local.TenueComplete
 // Elle apparaît en fondu quand toutes ses photos sont prêtes
 @Composable
 fun TenueAffichee(tenue: TenueComplete, modifier: Modifier = Modifier) {
-    val pieces = tenue.vetements.sortedBy { it.place.ordre }.map {
-        Piece(it.vetement, it.place.x, it.place.y, it.place.taille, it.place.rotation)
+    val vetementsPoses = tenue.vetements.sortedBy { it.place.ordre }.map {
+        VetementPose(it.vetement, it.place.x, it.place.y, it.place.taille, it.place.rotation)
     }
-    if (pieces.isEmpty()) return
-    val pretes = photosPretes(pieces.map { it.vetement.photo }.toSet())
+    if (vetementsPoses.isEmpty()) return
+    val pretes = photosPretes(vetementsPoses.map { it.vetement.photo }.toSet())
     val opacite by animateFloatAsState(if (pretes) 1f else 0f, label = "opacité")
 
     // Le rectangle qui contient tous les vêtements. L'unité est la largeur de l'espace, comme pour taille
-    val gauche = pieces.minOf { it.x - it.taille / 2 }
-    val droite = pieces.maxOf { it.x + it.taille / 2 }
-    val haut = pieces.minOf { it.y - it.taille / 2 }
-    val bas = pieces.maxOf { it.y + it.taille / 2 }
+    val gauche = vetementsPoses.minOf { it.x - it.taille / 2 }
+    val droite = vetementsPoses.maxOf { it.x + it.taille / 2 }
+    val haut = vetementsPoses.minOf { it.y - it.taille / 2 }
+    val bas = vetementsPoses.maxOf { it.y + it.taille / 2 }
 
     BoxWithConstraints(modifier.graphicsLayer { alpha = opacite }) {
         if (!pretes) return@BoxWithConstraints
@@ -39,8 +39,8 @@ fun TenueAffichee(tenue: TenueComplete, modifier: Modifier = Modifier) {
                 y = maxHeight / 2 - largeur * ((haut + bas) / 2),
             ),
         ) {
-            for (piece in pieces) {
-                key(piece.vetement.id) { PhotoPiece(piece, largeur) }
+            for (vetementPose in vetementsPoses) {
+                key(vetementPose.vetement.id) { PhotoVetementPose(vetementPose, largeur) }
             }
         }
     }
