@@ -70,6 +70,31 @@ class TenueDaoTest {
     }
 
     @Test
+    fun uneModificationRefuseeGardeLesAnciensVetements() = runBlocking {
+        val dao = database.tenueDao()
+        val vetement = database.vetementDao().ajouter(jean)
+        val id = dao.ajouter(TenueEnregistree(nom = "Ville"), listOf(place(vetement, 0)))
+
+        val resultat = runCatching { dao.remplacerVetements(id, listOf(place(99, 0))) }
+
+        assertTrue(resultat.exceptionOrNull() is SQLiteConstraintException)
+        assertEquals(listOf(vetement), dao.trouver(id)?.vetements?.map { it.vetement.id })
+    }
+
+    @Test
+    fun supprimerMasqueLaTenueSansLEffacer() = runBlocking {
+        val dao = database.tenueDao()
+        val vetement = database.vetementDao().ajouter(jean)
+        val ville = dao.ajouter(TenueEnregistree(nom = "Ville"), listOf(place(vetement, 0)))
+        dao.ajouter(TenueEnregistree(nom = "Sport"), emptyList())
+
+        dao.supprimer(ville)
+
+        assertEquals(listOf("Sport"), dao.observerToutes().first().map { it.tenue.nom })
+        assertEquals(1, dao.trouver(ville)?.vetements?.size)
+    }
+
+    @Test
     fun renommerChangeSeulementCetteTenue() = runBlocking {
         val dao = database.tenueDao()
         val ville = dao.ajouter(TenueEnregistree(nom = "Ville"), emptyList())

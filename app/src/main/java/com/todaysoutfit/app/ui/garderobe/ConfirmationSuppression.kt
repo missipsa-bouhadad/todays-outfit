@@ -3,6 +3,7 @@ package com.todaysoutfit.app.ui.garderobe
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -27,30 +28,52 @@ import com.todaysoutfit.app.R
 
 // Demande une confirmation avant de supprimer
 @Composable
-fun ConfirmationSuppression(onConfirmer: () -> Unit, onAnnuler: () -> Unit) {
+fun ConfirmationSuppression(titre: String, consequence: String, onConfirmer: () -> Unit, onAnnuler: () -> Unit) {
+    Confirmation(
+        icone = R.drawable.ic_supprimer,
+        titre = titre,
+        consequence = consequence,
+        texteConfirmer = stringResource(R.string.supprimer),
+        texteAnnuler = stringResource(R.string.annuler),
+        onConfirmer = onConfirmer,
+        onAnnuler = onAnnuler,
+    )
+}
+
+// Une question avec deux boutons, avant une action qui fait perdre quelque chose
+@Composable
+fun Confirmation(
+    icone: Int,
+    titre: String,
+    consequence: String,
+    texteConfirmer: String,
+    texteAnnuler: String,
+    onConfirmer: () -> Unit,
+    onAnnuler: () -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onAnnuler,
         confirmButton = {
-            // Les deux boutons : annuler et supprimer
+            // Les deux boutons : annuler et confirmer
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 FilledTonalButton(onClick = onAnnuler, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.annuler))
+                    Text(texteAnnuler)
                 }
                 Button(onClick = onConfirmer, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.supprimer))
+                    Text(texteConfirmer)
                 }
             }
         },
-        icon = { IconeLumineuse(R.drawable.ic_supprimer, MaterialTheme.colorScheme.primary) },
+        icon = { IconeLumineuse(icone, MaterialTheme.colorScheme.primary) },
         title = {
             Text(
-                text = stringResource(R.string.confirmer_suppression),
+                text = titre,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.titleLarge,
             )
         },
-        text = { Text(stringResource(R.string.consequence_suppression), textAlign = TextAlign.Center) },
+        text = { Text(consequence, Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
         containerColor = MaterialTheme.colorScheme.surface,
     )
 }

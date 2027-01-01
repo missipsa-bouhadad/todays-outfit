@@ -23,26 +23,31 @@ class TenuesViewModel(private val repository: TenueRepository) : ViewModel() {
     val tenues: StateFlow<List<TenueComplete>?> =
         repository.tenues.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    // La base de données a refusé le nouveau nom
-    private val _echecNom = MutableStateFlow(false)
-    val echecNom: StateFlow<Boolean> = _echecNom.asStateFlow()
+    // La base de données a refusé le nouveau nom ou la suppression
+    private val _echec = MutableStateFlow(false)
+    val echec: StateFlow<Boolean> = _echec.asStateFlow()
 
     fun renommer(id: Long, nom: String) {
-        if (nom.isBlank()) return
-        _echecNom.value = false
+        if (nom.isNotBlank()) essayer { repository.renommer(id, nom.trim()) }
+    }
+
+    fun supprimer(id: Long) = essayer { repository.supprimer(id) }
+
+    private fun essayer(action: suspend () -> Unit) {
+        _echec.value = false
         viewModelScope.launch {
             try {
-                repository.renommer(id, nom.trim())
+                action()
             } catch (e: SQLException) {
-                Log.e("Tenues", "Nom non modifié", e)
-                _echecNom.value = true
+                Log.e("Tenues", "Modification impossible", e)
+                _echec.value = true
             }
         }
     }
 
     // Pour ne pas revoir l'erreur en ouvrant une autre tenue
     fun oublierEchec() {
-        _echecNom.value = false
+        _echec.value = false
     }
 
     companion object {

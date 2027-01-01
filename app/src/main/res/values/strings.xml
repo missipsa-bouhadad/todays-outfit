@@ -83,6 +83,14 @@
     <string name="creer_tenue">Ajouter une tenue</string>
     <string name="agrandir_tenue">Agrandir la tenue</string>
     <string name="fermer">Fermer</string>
+    <string name="modifier_tenue">Modifier la tenue</string>
+    <string name="options_tenue">Options de la tenue</string>
+    <string name="confirmer_suppression_tenue">Supprimer cette tenue ?</string>
+    <string name="consequence_suppression_tenue">Elle disparaîtra de vos tenues, mais votre historique sera conservé.</string>
+    <string name="quitter_sans_enregistrer">Quitter sans enregistrer ?</string>
+    <string name="consequence_quitter">Vos changements seront perdus.</string>
+    <string name="quitter">Quitter</string>
+    <string name="continuer">Continuer</string>
     <string name="modifier_nom">Modifier le nom</string>
     <string name="aucune_tenue">Aucune tenue enregistrée. Composez votre première tenue avec vos vêtements.</string>
     <string name="nom_tenue">Nom de la tenue</string>

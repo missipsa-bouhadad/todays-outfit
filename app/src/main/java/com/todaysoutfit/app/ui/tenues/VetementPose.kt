@@ -1,5 +1,6 @@
 package com.todaysoutfit.app.ui.tenues
 
+import com.todaysoutfit.app.data.local.TenueComplete
 import com.todaysoutfit.app.data.local.Vetement
 import com.todaysoutfit.app.domain.Categorie
 
@@ -21,6 +22,11 @@ data class VetementPose(
 
     fun transformer(facteur: Float, angle: Float) =
         copy(taille = (taille * facteur).coerceIn(TAILLE_MIN, TAILLE_MAX), rotation = (rotation + angle) % 360)
+}
+
+// Les vêtements d'une tenue enregistrée avec leur place, le dernier est devant
+fun TenueComplete.vetementsPoses(): List<VetementPose> = vetements.sortedBy { it.place.ordre }.map {
+    VetementPose(it.vetement, it.place.x, it.place.y, it.place.taille, it.place.rotation)
 }
 
 // Pose un vêtement au centre, comme sur une personne : le haut touche le bas, les chaussures sont dessous

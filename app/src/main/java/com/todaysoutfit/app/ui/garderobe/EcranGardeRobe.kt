@@ -130,6 +130,8 @@ fun EcranGardeRobe(
 
     aSupprimer?.let { id ->
         ConfirmationSuppression(
+            titre = stringResource(R.string.confirmer_suppression),
+            consequence = stringResource(R.string.consequence_suppression),
             onConfirmer = {
                 viewModel.supprimer(id)
                 aSupprimer = null

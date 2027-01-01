@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -70,8 +72,10 @@ private const val VETEMENTS_PAR_LIGNE = 3
 @Composable
 fun DetailTenue(
     tenue: TenueComplete,
-    echecNom: Boolean, // le nouveau nom n'a pas été enregistré
+    echec: Boolean, // le nouveau nom ou la suppression n'a pas été enregistré
     onRenommer: (String) -> Unit,
+    onModifier: () -> Unit,
+    onSupprimer: () -> Unit,
     onFermer: () -> Unit,
 ) {
     // 0 : fermé, 1 : ouvert. Fait apparaître la page et grandir la tenue
@@ -111,12 +115,14 @@ fun DetailTenue(
                             tenue = tenue,
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(24.dp)
+                                // En haut : la place des boutons, pour qu'ils ne cachent pas la tenue
+                                .padding(start = 24.dp, top = 80.dp, end = 24.dp, bottom = 24.dp)
                                 .graphicsLayer {
                                     scaleX = 0.6f + 0.4f * ouverture.value
                                     scaleY = scaleX
                                 },
                         )
+                        MenuOptions(onModifier, onSupprimer, Modifier.align(Alignment.TopStart).padding(16.dp))
                         BoutonFleche(
                             description = stringResource(R.string.fermer),
                             onClic = ::fermer,
@@ -124,23 +130,56 @@ fun DetailTenue(
                             versInterieur = true,
                         )
                     }
-                    Details(tenue, echecNom, onRenommer, Modifier.heightIn(max = hauteurMax))
+                    Details(tenue, echec, onRenommer, Modifier.heightIn(max = hauteurMax))
                 }
             }
         }
     }
 }
 
+// Les trois barres, qui ouvrent un menu pour modifier ou supprimer la tenue
+@Composable
+private fun MenuOptions(onModifier: () -> Unit, onSupprimer: () -> Unit, modifier: Modifier) {
+    var ouvert by rememberSaveable { mutableStateOf(false) }
+    Box(modifier) {
+        BoutonIcone(R.drawable.ic_options, stringResource(R.string.options_tenue), onClic = { ouvert = true })
+        DropdownMenu(
+            expanded = ouvert,
+            onDismissRequest = { ouvert = false },
+            shape = RoundedCornerShape(16.dp),
+            containerColor = MaterialTheme.colorScheme.surface,
+        ) {
+            Option(R.drawable.ic_modifier, stringResource(R.string.modifier)) {
+                ouvert = false
+                onModifier()
+            }
+            Option(R.drawable.ic_supprimer, stringResource(R.string.supprimer)) {
+                ouvert = false
+                onSupprimer()
+            }
+        }
+    }
+}
+
+@Composable
+private fun Option(icone: Int, texte: String, onClic: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(texte) },
+        onClick = onClic,
+        leadingIcon = { Icon(painterResource(icone), contentDescription = null) },
+    )
+}
+
 // Le nom et les vêtements
 @Composable
-private fun Details(tenue: TenueComplete, echecNom: Boolean, onRenommer: (String) -> Unit, modifier: Modifier) {
+private fun Details(tenue: TenueComplete, echec: Boolean, onRenommer: (String) -> Unit, modifier: Modifier) {
     val vetements = tenue.vetements.map { it.vetement }.sortedBy { it.categorie }
 
     // safeDrawing : laisse la place au clavier et à la barre du téléphone
     Column(modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))) {
         Column(Modifier.padding(horizontal = 24.dp)) {
             NomModifiable(tenue.tenue.nom, onRenommer)
-            if (echecNom) TexteErreur(stringResource(R.string.erreur_enregistrement_tenue))
+            if (echec) TexteErreur(stringResource(R.string.erreur_enregistrement_tenue))
             Text(
                 text = vetements.map { nomDe(it) }.joinToString(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

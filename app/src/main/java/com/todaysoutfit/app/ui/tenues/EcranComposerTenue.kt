@@ -30,30 +30,49 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.todaysoutfit.app.R
+import com.todaysoutfit.app.ui.garderobe.Confirmation
 import com.todaysoutfit.app.ui.garderobe.Message
 import com.todaysoutfit.app.ui.garderobe.TexteErreur
 
 @Composable
 fun EcranComposerTenue(
-    onEnregistre: () -> Unit,
+    onFermer: () -> Unit,
     onAjouterVetement: () -> Unit,
     viewModel: ComposerTenueViewModel = viewModel(factory = ComposerTenueViewModel.Factory),
 ) {
     val formulaire by viewModel.formulaire.collectAsState()
+    var confirmerSortie by rememberSaveable { mutableStateOf(false) }
 
     GarderVertical()
 
     // Une fois la tenue enregistrée, on quitte l'écran
     LaunchedEffect(formulaire.enregistre) {
-        if (formulaire.enregistre) onEnregistre()
+        if (formulaire.enregistre) onFermer()
+    }
+
+    // Le retour ramène d'abord au nom, sauf en modification
+    // Ensuite il quitte l'écran, avec une confirmation s'il y a des changements à perdre
+    val retourAuNom = formulaire.nomValide && !viewModel.modification
+    BackHandler(enabled = retourAuNom || formulaire.modifiee) {
+        if (retourAuNom) viewModel.revenirAuNom() else confirmerSortie = true
     }
 
     if (formulaire.nomValide) {
-        // Le retour ramène d'abord au nom
-        BackHandler(onBack = viewModel::revenirAuNom)
         EtapeVetements(formulaire, viewModel, onAjouterVetement)
     } else {
         EtapeNom(formulaire.nom, viewModel::changerNom, onSuivant = viewModel::validerNom)
+    }
+
+    if (confirmerSortie) {
+        Confirmation(
+            icone = R.drawable.ic_erreur,
+            titre = stringResource(R.string.quitter_sans_enregistrer),
+            consequence = stringResource(R.string.consequence_quitter),
+            texteConfirmer = stringResource(R.string.quitter),
+            texteAnnuler = stringResource(R.string.continuer),
+            onConfirmer = onFermer,
+            onAnnuler = { confirmerSortie = false },
+        )
     }
 }
 
@@ -103,9 +122,12 @@ private fun EtapeVetements(
     var ligneVisible by rememberSaveable { mutableStateOf(true) }
     // null : la base n'a pas encore répondu
     val vetements = gardeRobe ?: return
+    // La tenue à modifier n'est pas encore chargée
+    if (formulaire.enCours && formulaire.vetementsPoses.isEmpty()) return
 
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-        if (vetements.isEmpty()) {
+        // La tenue peut contenir des vêtements supprimés de la garde-robe
+        if (vetements.isEmpty() && formulaire.vetementsPoses.isEmpty()) {
             Box(Modifier.align(Alignment.Center)) { Message(stringResource(R.string.garde_robe_vide)) }
         } else {
             EspaceTenue(

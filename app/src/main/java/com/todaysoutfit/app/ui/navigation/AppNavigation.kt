@@ -50,13 +50,19 @@ private const val MODIFICATION_VETEMENT = "modification_vetement"
 // Les accolades sont remplacées par l'id du vêtement
 private const val ROUTE_MODIFICATION_VETEMENT = "$MODIFICATION_VETEMENT/{$PARAM_ID}"
 
+// Composer une tenue : vide pour une nouvelle, déjà remplie pour modifier
 private const val ROUTE_COMPOSER_TENUE = "composer_tenue"
+private const val MODIFICATION_TENUE = "modification_tenue"
+private const val ROUTE_MODIFICATION_TENUE = "$MODIFICATION_TENUE/{$PARAM_ID}"
+
+private val ROUTES_TENUE = setOf(ROUTE_COMPOSER_TENUE, ROUTE_MODIFICATION_TENUE)
 
 // Les écrans en dehors des onglets
 private val ROUTES_HORS_ONGLETS = setOf(
     ROUTE_AJOUT_VETEMENT,
     ROUTE_MODIFICATION_VETEMENT,
     ROUTE_COMPOSER_TENUE,
+    ROUTE_MODIFICATION_TENUE,
 )
 
 // Je suis conscient que TopAppBar est expérimental (il peut changer) et j'accepte de l'utiliser
@@ -81,8 +87,9 @@ fun AppNavigation() {
                     if (horsOnglets) {
                         IconButton(
                             onClick = {
-                                // Composer une tenue a deux étapes : la flèche fait comme le bouton retour
-                                if (routeActuelle == ROUTE_COMPOSER_TENUE) retour?.onBackPressed()
+                                // Pour une tenue, la flèche fait comme le bouton retour : il peut revenir au nom
+                                // ou demander une confirmation
+                                if (routeActuelle in ROUTES_TENUE) retour?.onBackPressed()
                                 else routeActuelle?.let { fermer(navController, it) }
                             },
                         ) {
@@ -92,7 +99,7 @@ fun AppNavigation() {
                 },
                 actions = {
                     // Le même viewModel que l'écran : le bouton enregistre la tenue en cours
-                    ecranActuel?.takeIf { routeActuelle == ROUTE_COMPOSER_TENUE }?.let { ecran ->
+                    ecranActuel?.takeIf { routeActuelle in ROUTES_TENUE }?.let { ecran ->
                         BoutonEnregistrerTenue(viewModel(ecran, factory = ComposerTenueViewModel.Factory))
                     }
                 },
@@ -154,6 +161,9 @@ fun AppNavigation() {
                 EcranTenues(
                     margeBas = margeBas,
                     onComposer = { navController.navigate(ROUTE_COMPOSER_TENUE) { launchSingleTop = true } },
+                    onModifier = { id ->
+                        navController.navigate("$MODIFICATION_TENUE/$id") { launchSingleTop = true }
+                    },
                 )
             }
             composable(Onglet.CALENDRIER.route) { EcranCalendrier() }
@@ -170,7 +180,16 @@ fun AppNavigation() {
             }
             composable(ROUTE_COMPOSER_TENUE) {
                 EcranComposerTenue(
-                    onEnregistre = { fermer(navController, ROUTE_COMPOSER_TENUE) },
+                    onFermer = { fermer(navController, ROUTE_COMPOSER_TENUE) },
+                    onAjouterVetement = { navController.navigate(ROUTE_AJOUT_VETEMENT) { launchSingleTop = true } },
+                )
+            }
+            composable(
+                route = ROUTE_MODIFICATION_TENUE,
+                arguments = listOf(navArgument(PARAM_ID) { type = NavType.LongType }),
+            ) {
+                EcranComposerTenue(
+                    onFermer = { fermer(navController, ROUTE_MODIFICATION_TENUE) },
                     onAjouterVetement = { navController.navigate(ROUTE_AJOUT_VETEMENT) { launchSingleTop = true } },
                 )
             }
@@ -189,6 +208,7 @@ private fun titreDe(route: String?): Int = when (route) {
     ROUTE_AJOUT_VETEMENT -> R.string.ajouter_vetement
     ROUTE_MODIFICATION_VETEMENT -> R.string.modifier_vetement
     ROUTE_COMPOSER_TENUE -> R.string.composer_tenue
+    ROUTE_MODIFICATION_TENUE -> R.string.modifier_tenue
     else -> Onglet.entries.first { it.route == route }.titre
 }
 

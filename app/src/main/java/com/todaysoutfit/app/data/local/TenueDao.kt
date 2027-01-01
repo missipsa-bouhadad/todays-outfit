@@ -26,6 +26,25 @@ interface TenueDao {
     @Query("UPDATE tenue_enregistree SET nom = :nom WHERE id = :id")
     suspend fun renommer(id: Long, nom: String)
 
+    @Query("DELETE FROM tenue_enregistree_vetement WHERE tenueId = :tenueId")
+    suspend fun retirerVetements(tenueId: Long)
+
+    // Transaction : en cas de problème, la tenue garde ses anciens vêtements
+    @Transaction
+    suspend fun remplacerVetements(tenueId: Long, vetements: List<TenueEnregistreeVetement>) {
+        retirerVetements(tenueId)
+        ajouterVetements(vetements.map { it.copy(tenueId = tenueId) })
+    }
+
+    // La tenue reste dans la base, pour garder l'historique
+    @Query("UPDATE tenue_enregistree SET supprime = 1 WHERE id = :id")
+    suspend fun supprimer(id: Long)
+
+    // Renvoie null si aucune tenue n'a cet id
+    @Transaction
+    @Query("SELECT * FROM tenue_enregistree WHERE id = :id")
+    suspend fun trouver(id: Long): TenueComplete?
+
     // Transaction : Room lit plusieurs tables, qui ne doivent pas changer entre-temps
     @Transaction
     @Query("SELECT * FROM tenue_enregistree WHERE supprime = 0 ORDER BY id DESC")

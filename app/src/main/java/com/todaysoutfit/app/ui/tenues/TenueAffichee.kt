@@ -15,9 +15,7 @@ import com.todaysoutfit.app.data.local.TenueComplete
 // Elle apparaît en fondu quand toutes ses photos sont prêtes
 @Composable
 fun TenueAffichee(tenue: TenueComplete, modifier: Modifier = Modifier) {
-    val vetementsPoses = tenue.vetements.sortedBy { it.place.ordre }.map {
-        VetementPose(it.vetement, it.place.x, it.place.y, it.place.taille, it.place.rotation)
-    }
+    val vetementsPoses = tenue.vetementsPoses()
     if (vetementsPoses.isEmpty()) return
     val pretes = photosPretes(vetementsPoses.map { it.vetement.photo }.toSet())
     val opacite by animateFloatAsState(if (pretes) 1f else 0f, label = "opacité")

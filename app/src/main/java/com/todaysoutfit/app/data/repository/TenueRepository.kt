@@ -13,4 +13,11 @@ class TenueRepository(private val dao: TenueDao) {
         dao.ajouter(tenue, vetements)
 
     suspend fun renommer(id: Long, nom: String) = dao.renommer(id, nom)
+
+    suspend fun remplacerVetements(id: Long, vetements: List<TenueEnregistreeVetement>) =
+        dao.remplacerVetements(id, vetements)
+
+    suspend fun supprimer(id: Long) = dao.supprimer(id)
+
+    suspend fun trouver(id: Long): TenueComplete? = dao.trouver(id)
 }

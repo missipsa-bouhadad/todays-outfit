@@ -116,11 +116,13 @@ fun CarrouselTenues(
 // Le bouton vert avec une flèche : vers l'extérieur pour agrandir, vers l'intérieur pour fermer
 @Composable
 fun BoutonFleche(description: String, onClic: () -> Unit, modifier: Modifier, versInterieur: Boolean = false) {
+    BoutonIcone(R.drawable.ic_agrandir, description, onClic, modifier, rotation = if (versInterieur) 180f else 0f)
+}
+
+// Une icône dans un carré vert
+@Composable
+fun BoutonIcone(icone: Int, description: String, onClic: () -> Unit, modifier: Modifier = Modifier, rotation: Float = 0f) {
     Surface(onClic, modifier, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primary) {
-        Icon(
-            painterResource(R.drawable.ic_agrandir),
-            description,
-            Modifier.padding(12.dp).rotate(if (versInterieur) 180f else 0f),
-        )
+        Icon(painterResource(icone), description, Modifier.padding(12.dp).rotate(rotation))
     }
 }

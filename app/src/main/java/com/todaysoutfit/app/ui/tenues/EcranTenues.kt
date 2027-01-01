@@ -37,6 +37,7 @@ import com.todaysoutfit.app.data.local.TenueComplete
 import com.todaysoutfit.app.ui.garderobe.Affichage
 import com.todaysoutfit.app.ui.garderobe.BoutonAffichage
 import com.todaysoutfit.app.ui.garderobe.BoutonAjout
+import com.todaysoutfit.app.ui.garderobe.ConfirmationSuppression
 import com.todaysoutfit.app.ui.garderobe.Message
 import com.todaysoutfit.app.ui.theme.MARGE_HAUT
 
@@ -47,12 +48,15 @@ fun EcranTenues(
     // La hauteur cachée par la barre du bas : le fond passe derrière, le reste s'arrête au-dessus
     margeBas: Dp,
     onComposer: () -> Unit,
+    onModifier: (Long) -> Unit,
     viewModel: TenuesViewModel = viewModel(factory = TenuesViewModel.Factory),
 ) {
     val tenues by viewModel.tenues.collectAsState()
-    val echecNom by viewModel.echecNom.collectAsState()
+    val echec by viewModel.echec.collectAsState()
     // L'id de la tenue affichée en grand, null si aucune ne l'est
     var agrandie by rememberSaveable { mutableStateOf<Long?>(null) }
+    // L'id de la tenue à supprimer, en attendant la confirmation
+    var aSupprimer by rememberSaveable { mutableStateOf<Long?>(null) }
     val fond = Brush.verticalGradient(
         listOf(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.surfaceContainer),
     )
@@ -81,12 +85,31 @@ fun EcranTenues(
     tenues?.find { it.tenue.id == agrandie }?.let { tenue ->
         DetailTenue(
             tenue = tenue,
-            echecNom = echecNom,
+            echec = echec,
             onRenommer = { nom -> viewModel.renommer(tenue.tenue.id, nom) },
+            onModifier = {
+                agrandie = null
+                viewModel.oublierEchec()
+                onModifier(tenue.tenue.id)
+            },
+            onSupprimer = { aSupprimer = tenue.tenue.id },
             onFermer = {
                 agrandie = null
                 viewModel.oublierEchec()
             },
+        )
+    }
+
+    aSupprimer?.let { id ->
+        ConfirmationSuppression(
+            titre = stringResource(R.string.confirmer_suppression_tenue),
+            consequence = stringResource(R.string.consequence_suppression_tenue),
+            onConfirmer = {
+                // Le détail se ferme tout seul quand la tenue n'est plus dans la liste
+                viewModel.supprimer(id)
+                aSupprimer = null
+            },
+            onAnnuler = { aSupprimer = null },
         )
     }
 }

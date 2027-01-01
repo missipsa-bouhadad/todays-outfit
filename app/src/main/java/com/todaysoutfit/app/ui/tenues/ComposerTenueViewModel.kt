@@ -2,8 +2,10 @@ package com.todaysoutfit.app.ui.tenues
 
 import android.database.SQLException
 import android.util.Log
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -13,6 +15,7 @@ import com.todaysoutfit.app.data.local.TenueEnregistreeVetement
 import com.todaysoutfit.app.data.local.Vetement
 import com.todaysoutfit.app.data.repository.TenueRepository
 import com.todaysoutfit.app.data.repository.VetementRepository
+import com.todaysoutfit.app.ui.garderobe.PARAM_ID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -41,19 +44,48 @@ data class FormulaireTenue(
     // La base de données a refusé l'enregistrement
     val echec: Boolean = false,
     val enregistre: Boolean = false,
-)
+    // Les vêtements à l'ouverture de l'écran : aucun pour une nouvelle tenue
+    val depart: List<VetementPose> = emptyList(),
+) {
+    // true : quitter l'écran ferait perdre des changements
+    val modifiee get() = vetementsPoses != depart
+}
 
-// Garde la tenue en cours de composition
+// Garde la tenue en cours de composition (nouvelle ou modifiée)
 class ComposerTenueViewModel(
     private val tenues: TenueRepository,
     vetements: VetementRepository,
+    arguments: SavedStateHandle, // les valeurs données par la route
 ) : ViewModel() {
-    private val _formulaire = MutableStateFlow(FormulaireTenue())
+    // L'id de la tenue à modifier, null si on en compose une nouvelle
+    private val idTenue: Long? = arguments[PARAM_ID]
+    val modification = idTenue != null
+
+    // En modification, on passe l'étape du nom et on attend le chargement de la tenue
+    private val _formulaire = MutableStateFlow(FormulaireTenue(nomValide = modification, enCours = modification))
     val formulaire: StateFlow<FormulaireTenue> = _formulaire.asStateFlow()
 
     // null tant que la base n'a pas répondu
     val gardeRobe: StateFlow<List<Vetement>?> =
         vetements.vetements.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    init {
+        if (idTenue != null) viewModelScope.launch { charger(idTenue) }
+    }
+
+    private suspend fun charger(id: Long) {
+        val tenue = tenues.trouver(id) ?: return
+        val vetementsPoses = tenue.vetementsPoses()
+        _formulaire.update {
+            it.copy(
+                nom = tenue.tenue.nom,
+                vetementsPoses = vetementsPoses,
+                depart = vetementsPoses,
+                choisis = tenue.vetements.map { place -> place.vetement }.sortedBy { vetement -> vetement.categorie },
+                enCours = false,
+            )
+        }
+    }
 
     fun changerNom(nom: String) = _formulaire.update { it.copy(nom = nom.take(NOM_MAX)) }
 
@@ -117,21 +149,20 @@ class ComposerTenueViewModel(
 
         _formulaire.update { it.copy(enCours = true, echec = false) }
         viewModelScope.launch {
-            try {
-                tenues.ajouter(
-                    TenueEnregistree(nom = saisie.nom.trim()),
-                    saisie.vetementsPoses.mapIndexed { ordre, vetementPose ->
-                        TenueEnregistreeVetement(
-                            tenueId = 0, // remplacé par le vrai id dans TenueDao
-                            vetementId = vetementPose.vetement.id,
-                            x = vetementPose.x,
-                            y = vetementPose.y,
-                            taille = vetementPose.taille,
-                            rotation = vetementPose.rotation,
-                            ordre = ordre,
-                        )
-                    },
+            val places = saisie.vetementsPoses.mapIndexed { ordre, vetementPose ->
+                TenueEnregistreeVetement(
+                    tenueId = 0, // remplacé par le vrai id dans TenueDao
+                    vetementId = vetementPose.vetement.id,
+                    x = vetementPose.x,
+                    y = vetementPose.y,
+                    taille = vetementPose.taille,
+                    rotation = vetementPose.rotation,
+                    ordre = ordre,
                 )
+            }
+            try {
+                if (idTenue == null) tenues.ajouter(TenueEnregistree(nom = saisie.nom.trim()), places)
+                else tenues.remplacerVetements(idTenue, places)
                 _formulaire.update { it.copy(enCours = false, enregistre = true) }
             } catch (e: SQLException) {
                 Log.e("ComposerTenue", "Enregistrement impossible", e)
@@ -144,7 +175,7 @@ class ComposerTenueViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val container = (this[APPLICATION_KEY] as TodaysOutfitApp).container
-                ComposerTenueViewModel(container.tenueRepository, container.vetementRepository)
+                ComposerTenueViewModel(container.tenueRepository, container.vetementRepository, createSavedStateHandle())
             }
         }
     }
