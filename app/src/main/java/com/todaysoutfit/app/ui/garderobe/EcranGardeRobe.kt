@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -37,6 +38,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
@@ -52,7 +54,7 @@ import com.todaysoutfit.app.R
 import com.todaysoutfit.app.ui.theme.MARGE_HAUT
 
 // Les façons d'afficher les vêtements
-private enum class Affichage { CARROUSEL, GRILLE }
+enum class Affichage { CARROUSEL, GRILLE }
 
 // La marge à gauche et à droite de l'écran
 private val MARGE_COTES = 24.dp
@@ -205,7 +207,7 @@ private fun ListeVetements(
                         // Avec le compteur au-dessus, il faut moins d'espace
                         else -> 16.dp
                     }
-                    BoutonAjout(onAjouter, espaceHaut)
+                    BoutonAjout(stringResource(R.string.ajouter_vetement), onAjouter, espaceHaut)
                 }
             }
             Affichage.GRILLE -> {
@@ -245,21 +247,31 @@ private fun EnTeteVetements(nombre: Int, affichage: Affichage, onAffichage: (Aff
         )
         // Pousse l'icône à droite
         Spacer(Modifier.weight(1f))
-        // L'icône montre l'affichage qu'on aura en la touchant
-        when (affichage) {
-            Affichage.CARROUSEL -> FilledTonalIconButton(onClick = { onAffichage(Affichage.GRILLE) }) {
-                Icon(painterResource(R.drawable.ic_affichage_grille), stringResource(R.string.afficher_grille))
-            }
-            Affichage.GRILLE -> FilledTonalIconButton(onClick = { onAffichage(Affichage.CARROUSEL) }) {
-                Icon(painterResource(R.drawable.ic_affichage_carrousel), stringResource(R.string.afficher_carrousel))
-            }
+        BoutonAffichage(affichage, onAffichage)
+    }
+}
+
+// L'icône montre l'affichage qu'on aura en la touchant
+@Composable
+fun BoutonAffichage(
+    affichage: Affichage,
+    onAffichage: (Affichage) -> Unit,
+    fond: Color = MaterialTheme.colorScheme.secondaryContainer,
+) {
+    val couleurs = IconButtonDefaults.filledTonalIconButtonColors(containerColor = fond)
+    when (affichage) {
+        Affichage.CARROUSEL -> FilledTonalIconButton(onClick = { onAffichage(Affichage.GRILLE) }, colors = couleurs) {
+            Icon(painterResource(R.drawable.ic_affichage_grille), stringResource(R.string.afficher_grille))
+        }
+        Affichage.GRILLE -> FilledTonalIconButton(onClick = { onAffichage(Affichage.CARROUSEL) }, colors = couleurs) {
+            Icon(painterResource(R.drawable.ic_affichage_carrousel), stringResource(R.string.afficher_carrousel))
         }
     }
 }
 
-// Le bouton arrondi sous le carrousel, qui ouvre le formulaire
+// Le bouton arrondi avec un +
 @Composable
-private fun BoutonAjout(onClic: () -> Unit, espaceHaut: Dp) {
+fun BoutonAjout(texte: String, onClic: () -> Unit, espaceHaut: Dp = 0.dp) {
     // espaceHaut : éloigne le bouton de ce qu'il y a au-dessus
     Box(Modifier.fillMaxWidth().padding(top = espaceHaut), contentAlignment = Alignment.Center) {
         OutlinedButton(
@@ -269,7 +281,7 @@ private fun BoutonAjout(onClic: () -> Unit, espaceHaut: Dp) {
         ) {
             Icon(painterResource(R.drawable.ic_ajouter), contentDescription = null, Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.ajouter_vetement))
+            Text(texte)
         }
     }
 }
@@ -306,7 +318,7 @@ private fun CadreAjout(onClic: () -> Unit, modifier: Modifier = Modifier) {
 
 // Un texte centré, quand il n'y a aucune carte
 @Composable
-private fun Message(texte: String) {
+fun Message(texte: String) {
     Text(
         text = texte,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 32.dp),

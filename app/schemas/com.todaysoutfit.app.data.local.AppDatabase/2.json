@@ -1,0 +1,197 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "0dba5bc00ef00c03a02f0f968990f29e",
+    "entities": [
+      {
+        "tableName": "vetement",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `photo` TEXT NOT NULL, `categorie` TEXT NOT NULL, `saisons` TEXT NOT NULL, `nom` TEXT, `couleur` TEXT, `chaleur` TEXT NOT NULL, `impermeable` INTEGER NOT NULL, `supprime` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "photo",
+            "columnName": "photo",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "categorie",
+            "columnName": "categorie",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "saisons",
+            "columnName": "saisons",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nom",
+            "columnName": "nom",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "couleur",
+            "columnName": "couleur",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "chaleur",
+            "columnName": "chaleur",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "impermeable",
+            "columnName": "impermeable",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "supprime",
+            "columnName": "supprime",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "tenue_enregistree",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nom` TEXT NOT NULL, `supprime` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nom",
+            "columnName": "nom",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "supprime",
+            "columnName": "supprime",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        }
+      },
+      {
+        "tableName": "tenue_enregistree_vetement",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`tenueId` INTEGER NOT NULL, `vetementId` INTEGER NOT NULL, `x` REAL NOT NULL, `y` REAL NOT NULL, `taille` REAL NOT NULL, `rotation` REAL NOT NULL, `ordre` INTEGER NOT NULL, PRIMARY KEY(`tenueId`, `vetementId`), FOREIGN KEY(`tenueId`) REFERENCES `tenue_enregistree`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION , FOREIGN KEY(`vetementId`) REFERENCES `vetement`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        "fields": [
+          {
+            "fieldPath": "tenueId",
+            "columnName": "tenueId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vetementId",
+            "columnName": "vetementId",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "x",
+            "columnName": "x",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "y",
+            "columnName": "y",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "taille",
+            "columnName": "taille",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rotation",
+            "columnName": "rotation",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ordre",
+            "columnName": "ordre",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "tenueId",
+            "vetementId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_tenue_enregistree_vetement_vetementId",
+            "unique": false,
+            "columnNames": [
+              "vetementId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_tenue_enregistree_vetement_vetementId` ON `${TABLE_NAME}` (`vetementId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "tenue_enregistree",
+            "onDelete": "NO ACTION",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "tenueId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "vetement",
+            "onDelete": "NO ACTION",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "vetementId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0dba5bc00ef00c03a02f0f968990f29e')"
+    ]
+  }
+}

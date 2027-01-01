@@ -1,5 +1,6 @@
 package com.todaysoutfit.app.ui.garderobe
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -72,7 +73,7 @@ fun BarreRecherche(recherche: String, onRechercher: (String) -> Unit, nombreFilt
                 .padding(end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Loupe(active, onClic = { demandeFocus.requestFocus() })
+            IconeChamp(R.drawable.ic_recherche, active, onClic = { demandeFocus.requestFocus() })
             TextField(
                 value = recherche,
                 onValueChange = onRechercher,
@@ -106,9 +107,9 @@ fun BarreRecherche(recherche: String, onRechercher: (String) -> Unit, nombreFilt
     }
 }
 
-// Le bout gauche de la barre : loupe blanche sur fond vert foncé quand la recherche est active
+// Le bout gauche d'un champ : icône blanche sur fond vert foncé quand le champ est actif
 @Composable
-private fun Loupe(active: Boolean, onClic: () -> Unit) {
+fun IconeChamp(@DrawableRes icone: Int, active: Boolean, onClic: () -> Unit) {
     // animateColorAsState : passe d'une couleur à l'autre en douceur
     val fond by animateColorAsState(if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest)
     val couleur by animateColorAsState(
@@ -120,11 +121,11 @@ private fun Loupe(active: Boolean, onClic: () -> Unit) {
             .fillMaxHeight()
             .width(56.dp)
             .background(fond)
-            // Toucher la loupe ouvre aussi la recherche (sans créer un deuxième bouton pour TalkBack)
+            // Toucher l'icône ouvre aussi le champ (sans créer un deuxième bouton pour TalkBack)
             .pointerInput(Unit) { detectTapGestures { onClic() } },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(painterResource(R.drawable.ic_recherche), contentDescription = null, tint = couleur)
+        Icon(painterResource(icone), contentDescription = null, tint = couleur)
     }
 }
 

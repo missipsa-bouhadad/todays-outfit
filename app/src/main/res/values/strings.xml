@@ -69,6 +69,34 @@
     <string name="impermeable">Imperméable</string>
     <string name="enregistrer">Enregistrer</string>
 
+    <string name="composer_tenue">Composer une tenue</string>
+    <plurals name="tenues">
+        <item quantity="one">tenue</item>
+        <item quantity="many">tenues</item>
+        <item quantity="other">tenues</item>
+    </plurals>
+    <plurals name="sur_tenues">
+        <item quantity="one">sur %1$d tenue</item>
+        <item quantity="many">sur %1$d tenues</item>
+        <item quantity="other">sur %1$d tenues</item>
+    </plurals>
+    <string name="creer_tenue">Ajouter une tenue</string>
+    <string name="agrandir_tenue">Agrandir la tenue</string>
+    <string name="fermer">Fermer</string>
+    <string name="modifier_nom">Modifier le nom</string>
+    <string name="aucune_tenue">Aucune tenue enregistrée. Composez votre première tenue avec vos vêtements.</string>
+    <string name="nom_tenue">Nom de la tenue</string>
+    <string name="nommer_tenue">Donnez un nom à votre tenue</string>
+    <string name="nommer_tenue_explication">Quelques mots pour la retrouver facilement.</string>
+    <string name="suivant">Suivant</string>
+    <string name="espace_vide">Ajoutez un vêtement, puis placez-le comme vous voulez.</string>
+    <string name="retirer_de_la_tenue">Retirer de la tenue</string>
+    <string name="choisir_vetements">Choisir des vêtements</string>
+    <string name="cacher_vetements">Cacher les vêtements</string>
+    <string name="afficher_vetements">Afficher les vêtements</string>
+    <string name="vetements_max">%1$d vêtements au maximum dans une tenue.</string>
+    <string name="erreur_enregistrement_tenue">Enregistrement impossible. Réessayez.</string>
+
     <string name="erreur_photo">Ajoutez une photo</string>
     <string name="erreur_categorie">Choisissez une catégorie</string>
     <string name="erreur_saisons">Choisissez au moins une saison</string>

@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <!-- Le t-shirt, ouvert en bas à droite pour laisser la place du plus -->
+  <path
+      android:strokeColor="@android:color/white"
+      android:strokeWidth="2"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round"
+      android:pathData="M12,20L7,20L7,9.3L5,10.4L3,6.9L8,4L9,4A3,3 0,0 0,15 4L16,4L21,6.9L19,10.4L17,9.3L17,11.5"/>
+  <path
+      android:strokeColor="@android:color/white"
+      android:strokeWidth="2"
+      android:strokeLineCap="round"
+      android:pathData="M18,15L18,21M15,18L21,18"/>
+</vector>

@@ -1,5 +1,6 @@
 package com.todaysoutfit.app.ui.navigation
 
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -21,6 +22,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -36,6 +38,9 @@ import com.todaysoutfit.app.ui.garderobe.EcranGardeRobe
 import com.todaysoutfit.app.ui.garderobe.PARAM_ID
 import com.todaysoutfit.app.ui.meteo.EcranMeteo
 import com.todaysoutfit.app.ui.partage.EcranPartage
+import com.todaysoutfit.app.ui.tenues.BoutonEnregistrerTenue
+import com.todaysoutfit.app.ui.tenues.ComposerTenueViewModel
+import com.todaysoutfit.app.ui.tenues.EcranComposerTenue
 import com.todaysoutfit.app.ui.tenues.EcranTenues
 import com.todaysoutfit.app.ui.theme.TodaysOutfitTheme
 
@@ -44,6 +49,15 @@ private const val ROUTE_AJOUT_VETEMENT = "ajout_vetement"
 private const val MODIFICATION_VETEMENT = "modification_vetement"
 // Les accolades sont remplacées par l'id du vêtement
 private const val ROUTE_MODIFICATION_VETEMENT = "$MODIFICATION_VETEMENT/{$PARAM_ID}"
+
+private const val ROUTE_COMPOSER_TENUE = "composer_tenue"
+
+// Les écrans en dehors des onglets
+private val ROUTES_HORS_ONGLETS = setOf(
+    ROUTE_AJOUT_VETEMENT,
+    ROUTE_MODIFICATION_VETEMENT,
+    ROUTE_COMPOSER_TENUE,
+)
 
 // Je suis conscient que TopAppBar est expérimental (il peut changer) et j'accepte de l'utiliser
 @OptIn(ExperimentalMaterial3Api::class)
@@ -54,7 +68,9 @@ fun AppNavigation() {
     val ecranActuel by navController.currentBackStackEntryAsState()
     val routeActuelle = ecranActuel?.destination?.route
     // true : on affiche la flèche retour et on cache la barre du bas
-    val horsOnglets = routeActuelle == ROUTE_AJOUT_VETEMENT || routeActuelle == ROUTE_MODIFICATION_VETEMENT
+    val horsOnglets = routeActuelle in ROUTES_HORS_ONGLETS
+    // Le bouton retour du téléphone
+    val retour = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -63,9 +79,21 @@ fun AppNavigation() {
                 title = { Text(stringResource(titreDe(routeActuelle))) },
                 navigationIcon = {
                     if (horsOnglets) {
-                        IconButton(onClick = { fermer(navController, routeActuelle) }) {
+                        IconButton(
+                            onClick = {
+                                // Composer une tenue a deux étapes : la flèche fait comme le bouton retour
+                                if (routeActuelle == ROUTE_COMPOSER_TENUE) retour?.onBackPressed()
+                                else routeActuelle?.let { fermer(navController, it) }
+                            },
+                        ) {
                             Icon(painterResource(R.drawable.ic_retour), stringResource(R.string.retour))
                         }
+                    }
+                },
+                actions = {
+                    // Le même viewModel que l'écran : le bouton enregistre la tenue en cours
+                    ecranActuel?.takeIf { routeActuelle == ROUTE_COMPOSER_TENUE }?.let { ecran ->
+                        BoutonEnregistrerTenue(viewModel(ecran, factory = ComposerTenueViewModel.Factory))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -122,7 +150,12 @@ fun AppNavigation() {
                     },
                 )
             }
-            composable(Onglet.TENUES.route) { EcranTenues() }
+            composable(Onglet.TENUES.route) {
+                EcranTenues(
+                    margeBas = margeBas,
+                    onComposer = { navController.navigate(ROUTE_COMPOSER_TENUE) { launchSingleTop = true } },
+                )
+            }
             composable(Onglet.CALENDRIER.route) { EcranCalendrier() }
             composable(Onglet.PARTAGE.route) { EcranPartage() }
             composable(ROUTE_AJOUT_VETEMENT) {
@@ -134,6 +167,12 @@ fun AppNavigation() {
                 arguments = listOf(navArgument(PARAM_ID) { type = NavType.LongType }),
             ) {
                 EcranAjoutVetement(onEnregistre = { fermer(navController, ROUTE_MODIFICATION_VETEMENT) })
+            }
+            composable(ROUTE_COMPOSER_TENUE) {
+                EcranComposerTenue(
+                    onEnregistre = { fermer(navController, ROUTE_COMPOSER_TENUE) },
+                    onAjouterVetement = { navController.navigate(ROUTE_AJOUT_VETEMENT) { launchSingleTop = true } },
+                )
             }
         }
     }
@@ -149,6 +188,7 @@ private fun titreDe(route: String?): Int = when (route) {
     null, Onglet.METEO.route -> R.string.app_name
     ROUTE_AJOUT_VETEMENT -> R.string.ajouter_vetement
     ROUTE_MODIFICATION_VETEMENT -> R.string.modifier_vetement
+    ROUTE_COMPOSER_TENUE -> R.string.composer_tenue
     else -> Onglet.entries.first { it.route == route }.titre
 }
 
